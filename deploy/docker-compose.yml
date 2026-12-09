@@ -1,0 +1,90 @@
+# TrendQuiz — Hostinger VPS (paylasimli sunucu) production kurulumu
+# Sunucuda baska projeler de calisiyor: sadece kendi container, volume ve portumuzu
+# kullaniyoruz; CPU/bellek sinirli. 80/443'u ortak Caddy (balikagim) tutuyor, bizim
+# sitemiz ona /opt/siteler/trendquiz/Caddyfile ile ekleniyor (install-caddy-site.sh).
+#
+# Kullanim (sunucuda, bu klasorde):  docker compose up -d --build
+# Ayarlar ayni klasordeki .env dosyasindan okunur (.env.example'a bak).
+name: trendquiz
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: trendquiz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env icinde tanimli olmali}
+      POSTGRES_DB: trendquiz
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trendquiz -d trendquiz"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    mem_limit: 512m
+    cpus: 0.5
+    logging: *logging
+    # Port disari acilmaz; sadece api servisi erisir.
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "64mb"]
+    mem_limit: 128m
+    cpus: 0.25
+    logging: *logging
+
+  api:
+    build: ../backend
+    image: trendquiz-api:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      DATABASE_URL: postgresql+asyncpg://trendquiz:${POSTGRES_PASSWORD}@db:5432/trendquiz
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY .env icinde tanimli olmali}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      ADMIN_USER_ID: ${ADMIN_USER_ID:-1}
+      # Admin panel ayni alan adindan (/admin) yayinlanir; mobil uygulama Origin gondermez.
+      ALLOWED_ORIGINS: https://${DOMAIN:?DOMAIN .env icinde tanimli olmali}
+      UPLOAD_DIR: /data/uploads
+      PYTHONUNBUFFERED: "1"
+    # Sadece docker0 arayuzune baglanir (internetten erisilemez); ortak Caddy
+    # container'i 172.17.0.1:8095 uzerinden ulasir.
+    ports:
+      - "172.17.0.1:${API_PORT:-8095}:8000"
+    volumes:
+      - uploads:/data/uploads
+    # Once migration, sonra sunucu. Tek worker: websocket odalari bellekte tutuluyor.
+    command: >
+      sh -c "alembic -c alembic.ini upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000
+             --proxy-headers --forwarded-allow-ips='*'"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    mem_limit: 512m
+    cpus: 0.75
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+volumes:
+  pgdata:
+  uploads:

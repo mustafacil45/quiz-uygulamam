@@ -1,0 +1,20 @@
+# TrendQuiz API + admin panel. Ortak Caddy (balikagim/infra/Caddyfile) bu dosyayi
+# /srv/siteler/trendquiz/Caddyfile olarak iceri alir. __DOMAIN__ ve __API_PORT__
+# install-caddy-site.sh tarafindan .env'deki degerlerle doldurulur; elle kopyalama.
+__DOMAIN__ {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	request_body {
+		max_size 20MB
+	}
+
+	# Websocket (duello) baglantilari da reverse_proxy ile otomatik gecer.
+	reverse_proxy 172.17.0.1:__API_PORT__
+}
