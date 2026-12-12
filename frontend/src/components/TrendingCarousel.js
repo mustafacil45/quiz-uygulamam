@@ -17,6 +17,6 @@ export default function TrendingCarousel({ items = [], onStart }) {
 
 const styles = StyleSheet.create({
   container: { marginTop: 16 },
-  heading: { fontSize: 18, fontWeight: '800', color: '#fbbf24', marginLeft: 12, letterSpacing: 0.5 },
+  heading: { fontSize: 18, fontWeight: '800', color: '#E0A526', marginLeft: 12, letterSpacing: 0.5 },
   row: { paddingHorizontal: 4, paddingVertical: 8 },
 })

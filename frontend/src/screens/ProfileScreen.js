@@ -1,25 +1,37 @@
 import React, { useCallback, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
-import api from '../api/client';
 import { Ionicons } from '@expo/vector-icons';
+import api from '../api/client';
 import Avatar from '../components/Avatar';
 import { clearSession } from '../utils/settings';
+import { colors, radius, shadow, type, TAB_BAR_SPACE } from '../theme';
 
-function MenuItem({ icon, color, bg, label, onPress }) {
+function MenuItem({ icon, color, label, onPress }) {
   return (
     <TouchableOpacity style={styles.item} activeOpacity={0.8} onPress={onPress}>
-      <View style={[styles.iconWrap, { backgroundColor: bg }]}>
-        <Ionicons name={icon} size={20} color={color} />
+      <View style={[styles.iconWrap, { backgroundColor: color }]}>
+        <Ionicons name={icon} size={18} color={colors.onDark} />
       </View>
       <Text style={styles.itemText}>{label}</Text>
-      <Ionicons name="chevron-forward" size={20} color="#64748b" />
+      <Ionicons name="chevron-forward" size={20} color={colors.muted} />
     </TouchableOpacity>
+  );
+}
+
+function Stat({ value, label }) {
+  return (
+    <View style={styles.stat}>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
   );
 }
 
 export default function ProfileScreen({ navigation }) {
   const [user, setUser] = useState(null);
+  const [stats, setStats] = useState(null);
 
   // Düzenleme ekranından dönünce güncel bilgiyi göster
   useFocusEffect(
@@ -28,6 +40,9 @@ export default function ProfileScreen({ navigation }) {
       api.get('/api/users/me')
         .then(res => { if (active) setUser(res.data); })
         .catch(err => console.log(err));
+      api.get('/api/users/me/stats')
+        .then(res => { if (active) setStats(res.data); })
+        .catch(() => {});
       return () => { active = false; };
     }, [])
   );
@@ -35,146 +50,125 @@ export default function ProfileScreen({ navigation }) {
   const handleLogout = async () => {
     try {
       await clearSession();
-      navigation.reset({
-        index: 0,
-        routes: [{ name: 'Welcome' }],
-      });
+      navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
     } catch (e) {
       console.log('Logout error', e);
     }
   };
 
   return (
-    <View style={styles.container}>
-      {/* Header Profile Card */}
-      <View style={styles.header}>
-        <View style={styles.headerPulse} />
-        <TouchableOpacity
-          style={styles.avatarGlow}
-          activeOpacity={0.85}
-          onPress={() => navigation.navigate('EditProfile', { user })}
-        >
-          <Avatar uri={user?.avatar_url} name={user?.username} size={96} borderColor="#ec4899" />
-          <View style={styles.editBadge}>
-            <Ionicons name="camera" size={14} color="#ffffff" />
-          </View>
-        </TouchableOpacity>
-        <Text style={styles.username}>{user?.username || 'Kullanıcı'}</Text>
-        <Text style={styles.email}>{user?.email || ''}</Text>
-      </View>
-
+    <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>HESAP AYARLARI</Text>
+        <Text style={styles.title}>Profil</Text>
 
-          <MenuItem
-            icon="person-outline"
-            color="#f9a8d4"
-            bg="rgba(236, 72, 153, 0.15)"
-            label="Profili Düzenle"
+        <View style={styles.card}>
+          <View style={styles.cardBlob} />
+          <Ionicons name="trophy" size={120} color="rgba(255,255,255,0.12)" style={styles.cardIcon} />
+          <TouchableOpacity
+            style={styles.avatarRow}
+            activeOpacity={0.85}
             onPress={() => navigation.navigate('EditProfile', { user })}
-          />
-          <MenuItem
-            icon="key-outline"
-            color="#a78bfa"
-            bg="rgba(139, 92, 246, 0.15)"
-            label="Şifre Değiştir"
-            onPress={() => navigation.navigate('ChangePassword')}
-          />
-          <MenuItem
-            icon="settings-outline"
-            color="#22d3ee"
-            bg="rgba(6, 182, 212, 0.15)"
-            label="Uygulama Ayarları"
-            onPress={() => navigation.navigate('Settings')}
-          />
+          >
+            <View>
+              <Avatar uri={user?.avatar_url} name={user?.username} size={72} borderColor={colors.onDark} style={{ backgroundColor: colors.ink }} />
+              <View style={styles.editBadge}>
+                <Ionicons name="camera" size={12} color={colors.ink} />
+              </View>
+            </View>
+            <View style={{ flex: 1, marginLeft: 14 }}>
+              <Text style={styles.username} numberOfLines={1}>{user?.username || 'Kullanıcı'}</Text>
+              <Text style={styles.email} numberOfLines={1}>{user?.email || ''}</Text>
+            </View>
+          </TouchableOpacity>
+
+          <View style={styles.statsRow}>
+            <Stat value={stats?.solved_quizzes ?? 0} label="Çözülen" />
+            <View style={styles.statDivider} />
+            <Stat value={stats?.total_score ?? 0} label="Puan" />
+            <View style={styles.statDivider} />
+            <Stat value={stats?.joined_rooms ?? 0} label="Oda" />
+          </View>
         </View>
 
-        {/* Logout Button */}
+        <Text style={styles.sectionTitle}>Aktivite</Text>
+        <MenuItem icon="ribbon" color={colors.mustard} label="Sonuçlarım" onPress={() => navigation.navigate('MyResults')} />
+        <MenuItem icon="people" color={colors.blue} label="Odalarım" onPress={() => navigation.navigate('MyRooms')} />
+        <MenuItem icon="podium" color={colors.green} label="Sıralama" onPress={() => navigation.navigate('Leaderboard')} />
+
+        <Text style={styles.sectionTitle}>Hesap</Text>
+        <MenuItem icon="person" color={colors.coral} label="Profili Düzenle" onPress={() => navigation.navigate('EditProfile', { user })} />
+        <MenuItem icon="key" color={colors.plum} label="Şifre Değiştir" onPress={() => navigation.navigate('ChangePassword')} />
+        <MenuItem icon="settings" color={colors.inkSoft} label="Uygulama Ayarları" onPress={() => navigation.navigate('Settings')} />
+
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout} activeOpacity={0.85}>
-          <Ionicons name="log-out-outline" size={22} color="#fca5a5" />
+          <Ionicons name="log-out-outline" size={20} color={colors.danger} />
           <Text style={styles.logoutText}>Oturumu Kapat</Text>
         </TouchableOpacity>
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#090816' },
-  scroll: { flexGrow: 1 },
-  header: {
-    backgroundColor: '#110d29',
-    alignItems: 'center',
-    paddingTop: 64,
-    paddingBottom: 40,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    borderBottomWidth: 1.5,
-    borderColor: '#3b2f63',
-    position: 'relative',
+  container: { flex: 1, backgroundColor: colors.bg },
+  scroll: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: TAB_BAR_SPACE + 20 },
+  title: { ...type.display, marginBottom: 18 },
+  card: {
+    backgroundColor: colors.coral,
+    borderRadius: radius.xl,
+    padding: 20,
     overflow: 'hidden',
+    ...shadow,
   },
-  headerPulse: {
-    position: 'absolute', top: -40, right: -40,
-    width: 160, height: 160, borderRadius: 80,
-    backgroundColor: 'rgba(236, 72, 153, 0.06)',
+  cardBlob: {
+    position: 'absolute', top: -50, right: -40,
+    width: 170, height: 170, borderRadius: 85,
+    backgroundColor: 'rgba(255,255,255,0.10)',
   },
-  avatarGlow: {
-    borderRadius: 55,
-    shadowColor: '#ec4899',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.6,
-    shadowRadius: 10,
-    elevation: 8,
-    marginBottom: 16
-  },
+  cardIcon: { position: 'absolute', right: -10, bottom: -14 },
+  avatarRow: { flexDirection: 'row', alignItems: 'center' },
   editBadge: {
-    position: 'absolute', right: 0, bottom: 0,
-    width: 30, height: 30, borderRadius: 15,
-    backgroundColor: '#ec4899',
-    borderWidth: 2, borderColor: '#110d29',
+    position: 'absolute', right: -2, bottom: -2,
+    width: 26, height: 26, borderRadius: 13,
+    backgroundColor: colors.onDark,
     alignItems: 'center', justifyContent: 'center',
   },
-  username: { color: '#ffffff', fontSize: 24, fontWeight: '800', letterSpacing: 0.5 },
-  email: { color: '#94a3b8', fontSize: 13, marginTop: 4, fontWeight: '500' },
-  section: { padding: 20, marginTop: 16 },
-  sectionTitle: { fontSize: 11, fontWeight: '800', color: '#64748b', marginBottom: 12, marginLeft: 6, letterSpacing: 1.5 },
+  username: { color: colors.onDark, fontSize: 22, fontWeight: '900' },
+  email: { color: 'rgba(255,255,255,0.85)', fontSize: 13, marginTop: 2, fontWeight: '600' },
+  statsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.14)',
+    borderRadius: radius.md,
+    paddingVertical: 12,
+    marginTop: 18,
+  },
+  stat: { flex: 1, alignItems: 'center' },
+  statValue: { color: colors.onDark, fontSize: 20, fontWeight: '900' },
+  statLabel: { color: 'rgba(255,255,255,0.85)', fontSize: 12, fontWeight: '700', marginTop: 2 },
+  statDivider: { width: 1, height: 28, backgroundColor: 'rgba(255,255,255,0.25)' },
+  sectionTitle: { fontSize: 18, fontWeight: '900', color: colors.ink, marginTop: 24, marginBottom: 12 },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#110d29',
-    padding: 16,
-    borderRadius: 20,
-    marginBottom: 12,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 3
+    backgroundColor: colors.surface,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
+    borderRadius: radius.md,
+    marginBottom: 10,
+    ...shadow, shadowOpacity: 0.05, elevation: 2,
   },
-  iconWrap: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  itemText: { flex: 1, marginLeft: 16, fontSize: 16, color: '#ffffff', fontWeight: '700' },
+  iconWrap: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  itemText: { flex: 1, marginLeft: 14, fontSize: 16, color: colors.ink, fontWeight: '700' },
   logoutButton: {
     flexDirection: 'row',
-    backgroundColor: '#3b1820',
-    margin: 20,
+    backgroundColor: colors.dangerSoft,
+    marginTop: 18,
     padding: 16,
-    borderRadius: 20,
+    borderRadius: radius.pill,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 10,
-    marginTop: 'auto',
-    borderWidth: 1.5,
-    borderColor: '#ef4444',
-    shadowColor: '#ef4444',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    elevation: 4,
-    marginBottom: 30
+    gap: 8,
   },
-  logoutText: { color: '#fca5a5', fontSize: 16, fontWeight: '800' }
+  logoutText: { color: colors.danger, fontSize: 16, fontWeight: '800' },
 });

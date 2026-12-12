@@ -2,9 +2,11 @@ import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, RefreshControl, TouchableOpacity } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import api from '../api/client';
-import { MaterialIcons, Ionicons } from '@expo/vector-icons';
 import Avatar from '../components/Avatar';
+import startQuiz from '../utils/startQuiz';
+import { colors, radius, shadow, type, categoryOf, TAB_BAR_SPACE } from '../theme';
 
 export default function DashboardScreen({ navigation }) {
     const [stats, setStats] = useState(null);
@@ -18,16 +20,13 @@ export default function DashboardScreen({ navigation }) {
             const [statsRes, userRes, quizzesRes, solvedRes] = await Promise.all([
                 api.get('/api/users/me/stats'),
                 api.get('/api/users/me'),
-                api.get('/api/quiz', { params: { scope: 'global' } }),
+                api.get('/api/quiz/', { params: { scope: 'global' } }),
                 api.get('/api/users/me/quizzes')
             ]);
             setStats(statsRes.data);
             setUser(userRes.data);
             setGlobalQuizzes(quizzesRes.data);
-            
-            // Map solved quiz IDs to a Set for fast lookup
-            const solvedIds = new Set(solvedRes.data.map(item => item.quiz_id));
-            setSolvedQuizzes(solvedIds);
+            setSolvedQuizzes(new Set(solvedRes.data.map(item => item.quiz_id)));
         } catch (e) {
             console.log('Error loading dashboard:', e);
         } finally {
@@ -35,283 +34,199 @@ export default function DashboardScreen({ navigation }) {
         }
     };
 
-    useFocusEffect(
-        useCallback(() => {
-            loadData();
-        }, [])
-    );
+    useFocusEffect(useCallback(() => { loadData(); }, []));
 
-    const onRefresh = () => {
-        setRefreshing(true);
-        loadData();
-    };
+    const onRefresh = () => { setRefreshing(true); loadData(); };
+
+    const solvedCount = globalQuizzes.filter(q => solvedQuizzes.has(q.id)).length;
+    const nextQuiz = globalQuizzes.find(q => !solvedQuizzes.has(q.id));
+    const progress = globalQuizzes.length ? solvedCount / globalQuizzes.length : 0;
+    const nextCategory = nextQuiz ? categoryOf(nextQuiz) : null;
 
     return (
         <SafeAreaView style={styles.safe} edges={['top']}>
             <ScrollView
-                style={styles.container}
                 contentContainerStyle={styles.content}
-                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#8b5cf6" />}
+                refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.coral} />}
                 showsVerticalScrollIndicator={false}
             >
-                {/* Header Profile */}
-                <View style={styles.header}>
-                    <View style={styles.headerPulse} />
-                    <View style={styles.headerPulse2} />
-                    <View style={styles.headerText}>
-                        <Text style={styles.greeting}>HOŞ GELDİN, ŞAMPİYON ⚡</Text>
-                        <Text style={styles.username} numberOfLines={2}>{user?.username || 'Oyuncu'}</Text>
-                    </View>
-                    <TouchableOpacity style={styles.avatarGlow} onPress={() => navigation.navigate('Profile')} activeOpacity={0.85}>
-                        <Avatar uri={user?.avatar_url} name={user?.username} size={64} borderColor="#a78bfa" />
+                {/* Ust bolum: selam + puan */}
+                <View style={styles.topRow}>
+                    <TouchableOpacity style={styles.hello} onPress={() => navigation.navigate('Profile')} activeOpacity={0.8}>
+                        <Avatar uri={user?.avatar_url} name={user?.username} size={44} borderColor={colors.surface} />
+                        <Text style={styles.helloText} numberOfLines={1}>Merhaba, {user?.username || 'Oyuncu'}</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.scorePill} onPress={() => navigation.navigate('MyResults')} activeOpacity={0.8}>
+                        <Ionicons name="trophy" size={18} color={colors.mustard} />
+                        <Text style={styles.scorePillText}>{stats?.total_score || 0}</Text>
+                    </TouchableOpacity>
+                </View>
+                <Text style={styles.headline}>Quize hazır{'\n'}mısın?</Text>
+
+                {/* Gunun quizi */}
+                <View style={[styles.hero, { backgroundColor: nextCategory?.color || colors.ink }]}>
+                    <Ionicons
+                        name={nextCategory?.icon || 'ribbon'}
+                        size={150}
+                        color="rgba(255,255,255,0.14)"
+                        style={styles.heroIcon}
+                    />
+                    <Text style={styles.heroEyebrow}>{nextQuiz ? 'SIRADAKİ QUİZ' : 'HEPSİNİ BİTİRDİN'}</Text>
+                    <Text style={styles.heroTitle} numberOfLines={2}>
+                        {nextQuiz ? nextQuiz.title : 'Tüm quizler tamam!'}
+                    </Text>
+                    <Text style={styles.heroSub} numberOfLines={2}>
+                        {nextQuiz
+                            ? `${nextQuiz.questions?.length || 0} soruyu cevapla, puanını topla`
+                            : 'Sıralamada nerede olduğuna bak'}
+                    </Text>
+                    {globalQuizzes.length > 0 && (
+                        <View style={styles.progressRow}>
+                            <View style={styles.progressTrack}>
+                                <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` }]} />
+                            </View>
+                            <Text style={styles.progressText}>{solvedCount}/{globalQuizzes.length}</Text>
+                        </View>
+                    )}
+                    <TouchableOpacity
+                        style={styles.heroBtn}
+                        activeOpacity={0.85}
+                        onPress={() => nextQuiz ? startQuiz(navigation, nextQuiz, false) : navigation.navigate('Leaderboard')}
+                    >
+                        <Text style={styles.heroBtnText}>{nextQuiz ? 'Şimdi Oyna' : 'Sıralamaya Bak'}</Text>
+                        <Ionicons name="arrow-forward" size={16} color={colors.onDark} />
                     </TouchableOpacity>
                 </View>
 
-                {/* Stat Cards */}
-                <View style={styles.statsContainer}>
-                    <TouchableOpacity style={[styles.card, { borderColor: 'rgba(192, 132, 252, 0.4)' }]} onPress={() => navigation.navigate('MyResults')}>
-                        <MaterialIcons name="quiz" size={28} color="#c084fc" />
-                        <Text style={[styles.cardValue, { color: '#c084fc' }]}>{stats?.solved_quizzes || 0}</Text>
-                        <Text style={styles.cardLabel}>Çözülen Quiz</Text>
-                    </TouchableOpacity>
-                    
-                    <TouchableOpacity style={[styles.card, { borderColor: 'rgba(251, 191, 36, 0.4)' }]} onPress={() => navigation.navigate('MyResults')}>
-                        <Ionicons name="trophy" size={28} color="#fbbf24" />
-                        <Text style={[styles.cardValue, { color: '#fbbf24' }]}>{stats?.total_score || 0}</Text>
-                        <Text style={styles.cardLabel}>Toplam Puan</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity style={[styles.card, { borderColor: 'rgba(52, 211, 153, 0.4)' }]} onPress={() => navigation.navigate('MyRooms')}>
-                        <MaterialIcons name="meeting-room" size={28} color="#34d399" />
-                        <Text style={[styles.cardValue, { color: '#34d399' }]}>{stats?.joined_rooms || 0}</Text>
-                        <Text style={styles.cardLabel}>Üye Oda</Text>
-                    </TouchableOpacity>
+                {/* Istatistikler */}
+                <View style={styles.statsRow}>
+                    <StatChip icon="checkmark-done" color={colors.green} value={stats?.solved_quizzes || 0} label="Çözülen" onPress={() => navigation.navigate('MyResults')} />
+                    <StatChip icon="star" color={colors.mustard} value={stats?.total_score || 0} label="Puan" onPress={() => navigation.navigate('MyResults')} />
+                    <StatChip icon="people" color={colors.blue} value={stats?.joined_rooms || 0} label="Oda" onPress={() => navigation.navigate('MyRooms')} />
                 </View>
 
-                {/* Quick Access Area */}
-                <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>HIZLI ERİŞİM SEÇENEKLERİ</Text>
-                    <View style={styles.actionGrid}>
-                        <TouchableOpacity
-                            style={[styles.actionCard, { backgroundColor: '#251b4f', borderColor: '#8b5cf6' }]}
-                            onPress={() => navigation.navigate('Quizzes')}
-                        >
-                            <MaterialIcons name="play-circle-outline" size={32} color="#c084fc" />
-                            <Text style={[styles.actionText, { color: '#e9d5ff' }]}>Quiz Çöz</Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                            style={[styles.actionCard, { backgroundColor: '#162b32', borderColor: '#06b6d4' }]}
-                            onPress={() => navigation.navigate('Rooms')}
-                        >
-                            <MaterialIcons name="add-circle-outline" size={32} color="#22d3ee" />
-                            <Text style={[styles.actionText, { color: '#cffafe' }]}>Oda Kur</Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                            style={[styles.actionCard, { backgroundColor: '#3b2514', borderColor: '#f59e0b' }]}
-                            onPress={() => navigation.navigate('Leaderboard')}
-                        >
-                            <Ionicons name="stats-chart" size={32} color="#fbbf24" />
-                            <Text style={[styles.actionText, { color: '#fef3c7' }]}>Sıralama</Text>
-                        </TouchableOpacity>
-                    </View>
+                {/* Kategoriler */}
+                <View style={styles.sectionHead}>
+                    <Text style={styles.sectionTitle}>Kategoriler</Text>
+                    <TouchableOpacity onPress={() => navigation.navigate('Quizzes')} hitSlop={10}>
+                        <Text style={styles.seeAll}>Tümü</Text>
+                    </TouchableOpacity>
                 </View>
-
-                {/* Admin / Resmi Quizler */}
-                <View style={styles.section}>
-                    <Text style={styles.sectionTitle}>RESMİ EDİTÖR QUİZLERİ ⚡</Text>
-                    {globalQuizzes.length === 0 ? (
-                        <Text style={styles.emptyText}>Henüz resmi bir quiz yayınlanmadı.</Text>
-                    ) : (
-                        globalQuizzes.map((item) => {
-                            const isCompleted = solvedQuizzes.has(item.id);
+                {globalQuizzes.length === 0 ? (
+                    <Text style={styles.emptyText}>Henüz yayınlanmış bir quiz yok.</Text>
+                ) : (
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.catRow}>
+                        {globalQuizzes.map((quiz, i) => {
+                            const cat = categoryOf(quiz, i);
+                            const solved = solvedQuizzes.has(quiz.id);
                             return (
                                 <TouchableOpacity
-                                    key={item.id}
-                                    style={[styles.quizCard, isCompleted && styles.quizCardCompleted]}
-                                    onPress={() => navigation.navigate('QuizSolve', { quizId: item.id })}
-                                    activeOpacity={0.8}
+                                    key={quiz.id}
+                                    style={[styles.catCard, { backgroundColor: cat.color }]}
+                                    activeOpacity={0.85}
+                                    onPress={() => startQuiz(navigation, quiz, solved)}
                                 >
-                                    <View style={styles.quizInfo}>
-                                        <Text style={styles.quizTitleText}>{item.title}</Text>
-                                        <Text style={styles.quizMeta}>{item.description || 'Genel Kültür'} • {item.questions?.length || 0} Soru</Text>
+                                    <View style={styles.catTop}>
+                                        <Ionicons name={cat.icon} size={26} color={colors.onDark} />
+                                        {solved && <Ionicons name="checkmark-circle" size={20} color={colors.onDark} />}
                                     </View>
-                                    {isCompleted ? (
-                                        <View style={styles.completedBadge}>
-                                            <Text style={styles.completedText}>TAMAMLANDI</Text>
-                                        </View>
-                                    ) : (
-                                        <View style={styles.solveButton}>
-                                            <Text style={styles.solveButtonText}>ÇÖZ ⚡</Text>
-                                        </View>
-                                    )}
+                                    <Text style={styles.catTitle} numberOfLines={2}>{quiz.title}</Text>
+                                    <Text style={styles.catMeta}>{quiz.questions?.length || 0} Soru</Text>
                                 </TouchableOpacity>
-                            )
-                        })
-                    )}
+                            );
+                        })}
+                    </ScrollView>
+                )}
+
+                {/* Hizli erisim */}
+                <Text style={[styles.sectionTitle, { marginTop: 28, marginBottom: 14 }]}>Keşfet</Text>
+                <View style={styles.quickRow}>
+                    <QuickCard icon="podium" title="Sıralama" sub="Liderlik tablosu" color={colors.mustard} onPress={() => navigation.navigate('Leaderboard')} />
+                    <QuickCard icon="add-circle" title="Oda Kur" sub="Arkadaşlarınla yarış" color={colors.blue} onPress={() => navigation.navigate('Rooms')} />
                 </View>
             </ScrollView>
         </SafeAreaView>
     );
 }
 
+function StatChip({ icon, color, value, label, onPress }) {
+    return (
+        <TouchableOpacity style={styles.statChip} onPress={onPress} activeOpacity={0.8}>
+            <View style={[styles.statIcon, { backgroundColor: color }]}>
+                <Ionicons name={icon} size={16} color={colors.onDark} />
+            </View>
+            <View>
+                <Text style={styles.statValue}>{value}</Text>
+                <Text style={styles.statLabel}>{label}</Text>
+            </View>
+        </TouchableOpacity>
+    );
+}
+
+function QuickCard({ icon, title, sub, color, onPress }) {
+    return (
+        <TouchableOpacity style={styles.quickCard} onPress={onPress} activeOpacity={0.85}>
+            <View style={[styles.quickIcon, { backgroundColor: color }]}>
+                <Ionicons name={icon} size={22} color={colors.onDark} />
+            </View>
+            <Text style={styles.quickTitle}>{title}</Text>
+            <Text style={styles.quickSub}>{sub}</Text>
+        </TouchableOpacity>
+    );
+}
+
 const styles = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: '#110d29' },
-    container: { flex: 1, backgroundColor: '#090816' },
-    content: { paddingBottom: 40 },
-    header: {
-        backgroundColor: '#110d29',
-        minHeight: 180,
-        paddingTop: 16,
-        paddingBottom: 36,
-        paddingHorizontal: 20,
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        borderBottomLeftRadius: 32,
-        borderBottomRightRadius: 32,
-        borderBottomWidth: 1.5,
-        borderColor: '#3b2f63',
-        position: 'relative',
-        overflow: 'hidden',
+    safe: { flex: 1, backgroundColor: colors.bg },
+    content: { padding: 20, paddingBottom: TAB_BAR_SPACE },
+
+    topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    hello: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, marginRight: 12 },
+    helloText: { fontSize: 16, fontWeight: '700', color: colors.inkSoft, flexShrink: 1 },
+    scorePill: {
+        flexDirection: 'row', alignItems: 'center', gap: 6,
+        backgroundColor: colors.surface, paddingHorizontal: 14, paddingVertical: 10, borderRadius: radius.pill, ...shadow,
     },
-    headerPulse: {
-        position: 'absolute', top: -30, right: -30,
-        width: 150, height: 150, borderRadius: 75,
-        backgroundColor: 'rgba(236, 72, 153, 0.08)',
+    scorePillText: { fontSize: 16, fontWeight: '900', color: colors.ink },
+    headline: { ...type.display, marginTop: 14, marginBottom: 20, lineHeight: 38 },
+
+    hero: { borderRadius: radius.xl, padding: 22, overflow: 'hidden', ...shadow },
+    heroIcon: { position: 'absolute', right: -20, bottom: -24 },
+    heroEyebrow: { fontSize: 12, fontWeight: '900', color: 'rgba(255,255,255,0.8)', letterSpacing: 1.2 },
+    heroTitle: { fontSize: 26, fontWeight: '900', color: colors.onDark, marginTop: 6, letterSpacing: -0.5, maxWidth: '80%' },
+    heroSub: { fontSize: 14, fontWeight: '600', color: 'rgba(255,255,255,0.88)', marginTop: 6, maxWidth: '75%' },
+    progressRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16, maxWidth: '75%' },
+    progressTrack: { flex: 1, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.3)', overflow: 'hidden' },
+    progressFill: { height: '100%', borderRadius: 4, backgroundColor: colors.onDark },
+    progressText: { fontSize: 13, fontWeight: '800', color: colors.onDark },
+    heroBtn: {
+        flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start',
+        backgroundColor: colors.ink, paddingHorizontal: 22, paddingVertical: 13, borderRadius: radius.pill, marginTop: 18,
     },
-    headerPulse2: {
-        position: 'absolute', bottom: -40, left: -20,
-        width: 120, height: 120, borderRadius: 60,
-        backgroundColor: 'rgba(6, 182, 212, 0.06)',
+    heroBtnText: { color: colors.onDark, fontSize: 15, fontWeight: '800' },
+
+    statsRow: { flexDirection: 'row', gap: 10, marginTop: 16 },
+    statChip: {
+        flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8,
+        backgroundColor: colors.surface, borderRadius: radius.md, padding: 12, ...shadow,
     },
-    headerText: { flex: 1, paddingRight: 16 },
-    greeting: { color: '#ec4899', fontSize: 11, fontWeight: '800', letterSpacing: 1.5 },
-    username: { 
-        color: '#ffffff', fontSize: 28, fontWeight: '800', marginTop: 4,
-        textShadowColor: 'rgba(0, 0, 0, 0.4)', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 3 
-    },
-    avatarGlow: {
-        borderRadius: 30,
-        shadowColor: '#a78bfa',
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.6,
-        shadowRadius: 8,
-    },
-    statsContainer: {
-        flexDirection: 'row',
-        gap: 10,
-        paddingHorizontal: 16,
-        marginTop: -24,
-        zIndex: 2,
-    },
-    card: {
-        flex: 1,
-        minHeight: 128,
-        backgroundColor: '#151130',
-        borderRadius: 20,
-        paddingHorizontal: 8,
-        paddingVertical: 16,
-        alignItems: 'center',
-        borderWidth: 1.5,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 6,
-        elevation: 6,
-    },
-    cardValue: { fontSize: 24, fontWeight: '800', marginTop: 10, marginBottom: 4 },
-    cardLabel: { fontSize: 10, color: '#94a3b8', textAlign: 'center', fontWeight: '700' },
-    section: { paddingHorizontal: 16, paddingTop: 32 },
-    sectionTitle: { fontSize: 12, fontWeight: '800', color: '#94a3b8', letterSpacing: 1.5, marginBottom: 16 },
-    actionGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-    actionCard: {
-        flexGrow: 1,
-        flexBasis: '30%',
-        minWidth: 100,
-        minHeight: 120,
-        paddingHorizontal: 12,
-        paddingVertical: 18,
-        borderRadius: 24,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderWidth: 1.5,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 6,
-        elevation: 4,
-    },
-    actionText: { marginTop: 10, fontWeight: '800', fontSize: 15, textAlign: 'center' },
-    
-    quizCard: {
-        backgroundColor: '#110d29',
-        borderWidth: 1.5,
-        borderColor: '#2d256b',
-        borderRadius: 20,
-        padding: 16,
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        marginBottom: 12,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 6,
-        elevation: 3,
-    },
-    quizCardCompleted: {
-        borderColor: '#10b981',
-    },
-    quizInfo: {
-        flex: 1,
-        paddingRight: 12,
-    },
-    quizTitleText: {
-        fontSize: 16,
-        fontWeight: '800',
-        color: '#ffffff',
-    },
-    quizMeta: {
-        fontSize: 12,
-        color: '#94a3b8',
-        marginTop: 4,
-        fontWeight: '600',
-    },
-    completedBadge: {
-        backgroundColor: 'rgba(16, 185, 129, 0.15)',
-        paddingHorizontal: 12,
-        paddingVertical: 6,
-        borderRadius: 10,
-        borderWidth: 1,
-        borderColor: '#10b981',
-    },
-    completedText: {
-        color: '#34d399',
-        fontSize: 10,
-        fontWeight: '900',
-        letterSpacing: 0.5,
-    },
-    solveButton: {
-        backgroundColor: '#8b5cf6',
-        paddingHorizontal: 14,
-        paddingVertical: 8,
-        borderRadius: 12,
-        borderWidth: 1,
-        borderColor: '#a78bfa',
-    },
-    solveButtonText: {
-        color: '#ffffff',
-        fontSize: 11,
-        fontWeight: '900',
-        letterSpacing: 0.5,
-    },
-    emptyText: {
-        color: '#64748b',
-        fontSize: 13,
-        fontStyle: 'italic',
-        fontWeight: '600',
-        paddingLeft: 4,
-    }
+    statIcon: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+    statValue: { fontSize: 16, fontWeight: '900', color: colors.ink },
+    statLabel: { fontSize: 11, fontWeight: '700', color: colors.muted },
+
+    sectionHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 28, marginBottom: 14 },
+    sectionTitle: { ...type.h2 },
+    seeAll: { fontSize: 14, fontWeight: '700', color: colors.inkSoft },
+    emptyText: { ...type.body },
+
+    catRow: { gap: 12, paddingRight: 20 },
+    catCard: { width: 140, height: 150, borderRadius: radius.lg, padding: 16, justifyContent: 'space-between' },
+    catTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
+    catTitle: { fontSize: 17, fontWeight: '900', color: colors.onDark, letterSpacing: -0.3 },
+    catMeta: { fontSize: 12, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
+
+    quickRow: { flexDirection: 'row', gap: 12 },
+    quickCard: { flex: 1, backgroundColor: colors.surface, borderRadius: radius.lg, padding: 16, ...shadow },
+    quickIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+    quickTitle: { ...type.h3 },
+    quickSub: { ...type.small, marginTop: 2 },
 });

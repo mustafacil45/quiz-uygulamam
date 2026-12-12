@@ -53,13 +53,13 @@ export default function MyResultsScreen({ navigation }) {
                     <Ionicons 
                         name="checkmark-circle" 
                         size={40} 
-                        color={isGood ? "#10b981" : "#ef4444"} 
+                        color={isGood ? "#2E8B57" : "#D64545"} 
                     />
                 </View>
                 <View style={styles.info}>
                     <Text style={styles.quizTitle}>{item.quiz_title}</Text>
                     {item.room_name && item.room_name !== 'Genel' && (
-                        <Text style={{ fontSize: 12, color: '#8b5cf6', fontWeight: '700', marginTop: 2 }}>
+                        <Text style={{ fontSize: 12, color: '#E4572E', fontWeight: '700', marginTop: 2 }}>
                           Oda: {item.room_name}
                         </Text>
                     )}
@@ -69,7 +69,7 @@ export default function MyResultsScreen({ navigation }) {
                 </View>
                 <View style={styles.scoreContainer}>
                     <Text style={styles.score}>{item.score} / {maxScore}</Text>
-                    <Text style={[styles.percentage, { color: isGood ? '#34d399' : '#f87171' }]}>
+                    <Text style={[styles.percentage, { color: isGood ? '#2E8B57' : '#D64545' }]}>
                       %{percentage} - {getLevel(percentage)}
                     </Text>
                 </View>
@@ -79,7 +79,7 @@ export default function MyResultsScreen({ navigation }) {
 
     if (loading) return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#8b5cf6" />
+        <ActivityIndicator size="large" color="#E4572E" />
       </View>
     )
 
@@ -97,28 +97,28 @@ export default function MyResultsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#090816' },
-    center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#090816' },
+    container: { flex: 1, backgroundColor: '#F5F0E8' },
+    center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F5F0E8' },
     card: {
         flexDirection: 'row',
-        backgroundColor: '#110d29',
+        backgroundColor: '#FFFFFF',
         padding: 16,
         borderRadius: 20,
         marginBottom: 12,
         alignItems: 'center',
         borderWidth: 1.5,
-        borderColor: 'rgba(255, 255, 255, 0.05)',
-        shadowColor: '#000',
-        shadowOpacity: 0.2,
+        borderColor: 'rgba(28, 28, 30, 0.05)',
+        shadowColor: '#1C1C1E',
+        shadowOpacity: 0.08,
         shadowRadius: 6,
         elevation: 3
     },
     iconContainer: { marginRight: 14 },
     info: { flex: 1 },
-    quizTitle: { fontSize: 16, fontWeight: '800', color: '#ffffff' },
-    date: { fontSize: 11, color: '#94a3b8', marginTop: 6, fontWeight: '500' },
+    quizTitle: { fontSize: 16, fontWeight: '800', color: '#1C1C1E' },
+    date: { fontSize: 11, color: '#57524A', marginTop: 6, fontWeight: '500' },
     scoreContainer: { alignItems: 'flex-end' },
-    score: { fontSize: 16, fontWeight: '900', color: '#fbbf24' },
+    score: { fontSize: 16, fontWeight: '900', color: '#E0A526' },
     percentage: { fontSize: 11, marginTop: 4, fontWeight: '700' },
-    empty: { textAlign: 'center', marginTop: 60, color: '#64748b', fontStyle: 'italic', fontWeight: '600' }
+    empty: { textAlign: 'center', marginTop: 60, color: '#9A928A', fontStyle: 'italic', fontWeight: '600' }
 })

@@ -222,17 +222,17 @@ export default function RoomDetailScreen({ route, navigation }) {
     return (
       <SafeAreaView style={[styles.container, { justifyContent: 'center', alignItems: 'center', padding: 24 }]}>
         <Text style={{ fontSize: 64, marginBottom: 24 }}>👋</Text>
-        <Text style={{ color: '#fff', fontSize: 24, fontWeight: '900', textAlign: 'center', marginBottom: 12 }}>
+        <Text style={{ color: '#1C1C1E', fontSize: 24, fontWeight: '900', textAlign: 'center', marginBottom: 12 }}>
           {currentRoom?.name}
         </Text>
-        <Text style={{ color: '#94a3b8', fontSize: 16, textAlign: 'center', marginBottom: 32, lineHeight: 24 }}>
+        <Text style={{ color: '#57524A', fontSize: 16, textAlign: 'center', marginBottom: 32, lineHeight: 24 }}>
           Bu arenanın bir parçası değilsiniz. İçerideki quizleri görebilmek ve çözebilmek için arenaya katılmak ister misiniz?
         </Text>
         <TouchableOpacity style={[styles.mainStartBtn, { width: '100%', marginBottom: 16 }]} onPress={joinRoom} activeOpacity={0.85}>
           <Text style={styles.mainStartBtnText}>KATILMA İSTEĞİ GÖNDER 🚀</Text>
         </TouchableOpacity>
         <TouchableOpacity style={{ padding: 16 }} onPress={() => navigation.goBack()} activeOpacity={0.7}>
-          <Text style={{ color: '#a78bfa', fontWeight: '800', fontSize: 15 }}>Vazgeç ve Geri Dön</Text>
+          <Text style={{ color: '#E4572E', fontWeight: '800', fontSize: 15 }}>Vazgeç ve Geri Dön</Text>
         </TouchableOpacity>
       </SafeAreaView>
     )
@@ -242,14 +242,14 @@ export default function RoomDetailScreen({ route, navigation }) {
     return (
       <SafeAreaView style={[styles.container, { justifyContent: 'center', alignItems: 'center', padding: 24 }]}>
         <Text style={{ fontSize: 64, marginBottom: 24 }}>⏳</Text>
-        <Text style={{ color: '#fff', fontSize: 22, fontWeight: '900', textAlign: 'center', marginBottom: 12 }}>
+        <Text style={{ color: '#1C1C1E', fontSize: 22, fontWeight: '900', textAlign: 'center', marginBottom: 12 }}>
           Katılım İsteği Beklemede
         </Text>
-        <Text style={{ color: '#94a3b8', fontSize: 16, textAlign: 'center', marginBottom: 32, lineHeight: 24 }}>
+        <Text style={{ color: '#57524A', fontSize: 16, textAlign: 'center', marginBottom: 32, lineHeight: 24 }}>
           Oda sahibinin ({currentRoom?.name}) isteğinizi onaylaması bekleniyor. Onaylandığında arenaya erişebileceksiniz.
         </Text>
-        <TouchableOpacity style={[styles.actionCardBtn, { backgroundColor: '#251b4f', borderColor: '#8b5cf6', width: '100%' }]} onPress={() => navigation.goBack()} activeOpacity={0.85}>
-          <Text style={{ color: '#c084fc', fontWeight: '800', fontSize: 15, textAlign: 'center' }}>Ana Sayfaya Dön</Text>
+        <TouchableOpacity style={[styles.actionCardBtn, { backgroundColor: '#EFE8DC', borderColor: '#1C1C1E', width: '100%' }]} onPress={() => navigation.goBack()} activeOpacity={0.85}>
+          <Text style={{ color: '#E4572E', fontWeight: '800', fontSize: 15, textAlign: 'center' }}>Ana Sayfaya Dön</Text>
         </TouchableOpacity>
       </SafeAreaView>
     )
@@ -261,7 +261,7 @@ export default function RoomDetailScreen({ route, navigation }) {
         data={quizzes}
         keyExtractor={(q) => `${q.id}`}
         refreshControl={
-          <RefreshControl refreshing={loading} onRefresh={loadRoomData} tintColor="#8b5cf6" />
+          <RefreshControl refreshing={loading} onRefresh={loadRoomData} tintColor="#E4572E" />
         }
         ListHeaderComponent={
           <>
@@ -289,7 +289,7 @@ export default function RoomDetailScreen({ route, navigation }) {
                           style={[styles.permBtn, p.can_create_quiz && styles.permBtnActive]}
                           activeOpacity={0.7}
                         >
-                          <Text style={[styles.permText, p.can_create_quiz && { color: '#ffffff' }]}>
+                          <Text style={[styles.permText, p.can_create_quiz && { color: '#FFFFFF' }]}>
                             {p.can_create_quiz ? 'Quiz Yetkisi Var ⚡' : 'Yetki Ver'}
                           </Text>
                         </TouchableOpacity>
@@ -307,11 +307,11 @@ export default function RoomDetailScreen({ route, navigation }) {
                 <Text style={styles.emptyText}>Henüz skor kaydı bulunmuyor.</Text>
               ) : (
                 leaderboard.map((l, i) => {
-                  let rankBg = '#1e1b4b';
-                  let rankColor = '#a78bfa';
-                  if (l.rank === 1) { rankBg = '#fbbf24'; rankColor = '#090816'; }
-                  else if (l.rank === 2) { rankBg = '#94a3b8'; rankColor = '#090816'; }
-                  else if (l.rank === 3) { rankBg = '#b45309'; rankColor = '#ffffff'; }
+                  let rankBg = '#EFE8DC';
+                  let rankColor = '#E4572E';
+                  if (l.rank === 1) { rankBg = '#E0A526'; rankColor = '#FFFFFF'; }
+                  else if (l.rank === 2) { rankBg = '#57524A'; rankColor = '#FFFFFF'; }
+                  else if (l.rank === 3) { rankBg = '#b45309'; rankColor = '#1C1C1E'; }
 
                   return (
                     <View key={i} style={styles.lbRow}>
@@ -329,24 +329,24 @@ export default function RoomDetailScreen({ route, navigation }) {
             {/* Join Requests */}
             {requests.length > 0 && (
               <View style={[styles.sectionBox, { borderColor: '#ea580c' }]}>
-                <Text style={[styles.sub, { color: '#fb923c' }]}>⏳ Katılma İstekleri ({requests.length})</Text>
+                <Text style={[styles.sub, { color: '#E4572E' }]}>⏳ Katılma İstekleri ({requests.length})</Text>
                 {requests.map((r, i) => (
                   <View key={i} style={styles.reqItem}>
                     <Text style={styles.reqName}>{r.username}</Text>
                     <View style={{ flexDirection: 'row', gap: 8 }}>
                       <TouchableOpacity 
                         onPress={() => handleRequest(r.id, 'approve')} 
-                        style={[styles.actionBtn, { backgroundColor: '#10b981' }]}
+                        style={[styles.actionBtn, { backgroundColor: '#2E8B57' }]}
                         activeOpacity={0.7}
                       >
-                        <Text style={{ color: '#090816', fontWeight: '800', fontSize: 11 }}>Kabul</Text>
+                        <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 11 }}>Kabul</Text>
                       </TouchableOpacity>
                       <TouchableOpacity 
                         onPress={() => handleRequest(r.id, 'reject')} 
-                        style={[styles.actionBtn, { backgroundColor: '#ef4444' }]}
+                        style={[styles.actionBtn, { backgroundColor: '#D64545' }]}
                         activeOpacity={0.7}
                       >
-                        <Text style={{ color: '#ffffff', fontWeight: '800', fontSize: 11 }}>Red</Text>
+                        <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 11 }}>Red</Text>
                       </TouchableOpacity>
                     </View>
                   </View>
@@ -375,10 +375,10 @@ export default function RoomDetailScreen({ route, navigation }) {
                 {canCreate && (
                   <TouchableOpacity 
                     onPress={() => deleteQuiz(item.id)}
-                    style={[styles.quizBtn, { backgroundColor: 'rgba(239, 68, 68, 0.15)', marginRight: 8 }]}
+                    style={[styles.quizBtn, { backgroundColor: 'rgba(214, 69, 69, 0.15)', marginRight: 8 }]}
                     activeOpacity={0.8}
                   >
-                    <Text style={[styles.quizBtnText, { color: '#ef4444' }]}>SİL</Text>
+                    <Text style={[styles.quizBtnText, { color: '#D64545' }]}>SİL</Text>
                   </TouchableOpacity>
                 )}
                 <TouchableOpacity 
@@ -387,7 +387,7 @@ export default function RoomDetailScreen({ route, navigation }) {
                   style={[styles.quizBtn, isSolved ? (item.is_retakeable ? styles.quizBtnSolve : styles.quizBtnSolved) : styles.quizBtnSolve]}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.quizBtnText}>
+                  <Text style={[styles.quizBtnText, blocked && { color: '#2E8B57' }]}>
                     {blocked ? 'Çözüldü' : (isSolved && item.is_retakeable ? 'TEKRAR ÇÖZ 🔄' : 'ÇÖZ ⚡')}
                   </Text>
                 </TouchableOpacity>
@@ -411,10 +411,10 @@ export default function RoomDetailScreen({ route, navigation }) {
         {canCreate && (
           <TouchableOpacity 
             onPress={() => navigation.navigate('QuizCreator', { roomId: currentRoom?.id })} 
-            style={[styles.actionCardBtn, { backgroundColor: '#251b4f', borderColor: '#8b5cf6' }]}
+            style={[styles.actionCardBtn, { backgroundColor: '#EFE8DC', borderColor: '#1C1C1E' }]}
             activeOpacity={0.85}
           >
-            <Text style={{ color: '#c084fc', fontWeight: '800', fontSize: 13 }}>+ QUIZ EKLE</Text>
+            <Text style={{ color: '#E4572E', fontWeight: '800', fontSize: 13 }}>+ QUIZ EKLE</Text>
           </TouchableOpacity>
         )}
         {amHost && (
@@ -422,10 +422,10 @@ export default function RoomDetailScreen({ route, navigation }) {
             <View style={{ height: 8 }} />
             <TouchableOpacity 
               onPress={deleteRoom} 
-              style={[styles.actionCardBtn, { backgroundColor: '#3b1820', borderColor: '#ef4444' }]}
+              style={[styles.actionCardBtn, { backgroundColor: '#FBE4DF', borderColor: '#D64545' }]}
               activeOpacity={0.85}
             >
-              <Text style={{ color: '#fca5a5', fontWeight: '800', fontSize: 13 }}>ARENAYI SİL 🗑️</Text>
+              <Text style={{ color: '#D64545', fontWeight: '800', fontSize: 13 }}>ARENAYI SİL 🗑️</Text>
             </TouchableOpacity>
           </>
         )}
@@ -435,53 +435,53 @@ export default function RoomDetailScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#090816' },
-  title: { fontSize: 28, fontWeight: '800', color: '#ffffff', marginBottom: 4 },
-  codeLabel: { fontSize: 13, color: '#94a3b8', marginBottom: 16 },
-  codeText: { fontWeight: '800', color: '#a78bfa' },
-  sub: { fontSize: 16, fontWeight: '800', color: '#ffffff', marginBottom: 12 },
+  container: { flex: 1, backgroundColor: '#F5F0E8' },
+  title: { fontSize: 28, fontWeight: '800', color: '#1C1C1E', marginBottom: 4 },
+  codeLabel: { fontSize: 13, color: '#57524A', marginBottom: 16 },
+  codeText: { fontWeight: '800', color: '#E4572E' },
+  sub: { fontSize: 16, fontWeight: '800', color: '#1C1C1E', marginBottom: 12 },
   sectionBox: { 
-    backgroundColor: '#110d29', padding: 16, borderRadius: 24, marginTop: 12,
-    borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: '#FFFFFF', padding: 16, borderRadius: 24, marginTop: 12,
+    borderWidth: 1.5, borderColor: 'rgba(28, 28, 30, 0.05)',
   },
-  countdown: { fontSize: 20, fontWeight: '900', color: '#ef4444', textAlign: 'center', padding: 12, letterSpacing: 1 },
+  countdown: { fontSize: 20, fontWeight: '900', color: '#D64545', textAlign: 'center', padding: 12, letterSpacing: 1 },
   footer: { position: 'absolute', bottom: 16, left: 16, right: 16 },
-  reqItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#2d256b' },
-  reqName: { fontSize: 15, fontWeight: '700', color: '#ffffff' },
-  partRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderColor: '#1f1b44' },
-  partText: { color: '#ffffff', fontWeight: '700', fontSize: 15 },
-  permBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, backgroundColor: '#251b4f' },
-  permBtnActive: { backgroundColor: '#10b981' },
-  permText: { fontSize: 11, color: '#a78bfa', fontWeight: '800' },
-  emptyText: { color: '#64748b', fontStyle: 'italic', paddingVertical: 4, fontWeight: '600' },
+  reqItem: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#E6DED1' },
+  reqName: { fontSize: 15, fontWeight: '700', color: '#1C1C1E' },
+  partRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderColor: '#E6DED1' },
+  partText: { color: '#1C1C1E', fontWeight: '700', fontSize: 15 },
+  permBtn: { paddingHorizontal: 12, paddingVertical: 6, borderRadius: 10, backgroundColor: '#EFE8DC' },
+  permBtnActive: { backgroundColor: '#2E8B57' },
+  permText: { fontSize: 11, color: '#E4572E', fontWeight: '800' },
+  emptyText: { color: '#9A928A', fontStyle: 'italic', paddingVertical: 4, fontWeight: '600' },
   
-  lbRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderColor: '#1f1b44', gap: 12 },
+  lbRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, borderBottomWidth: 1, borderColor: '#E6DED1', gap: 12 },
   rankBadge: { width: 28, height: 28, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   rankText: { fontSize: 12, fontWeight: '900' },
-  lbName: { flex: 1, fontSize: 14, color: '#ffffff', fontWeight: '700' },
-  lbScore: { fontSize: 14, fontWeight: '800', color: '#d946ef' },
+  lbName: { flex: 1, fontSize: 14, color: '#1C1C1E', fontWeight: '700' },
+  lbScore: { fontSize: 14, fontWeight: '800', color: '#E4572E' },
 
   actionBtn: { borderRadius: 10, paddingVertical: 8, paddingHorizontal: 14 },
   
   quizCard: { 
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    padding: 16, backgroundColor: '#110d29', marginVertical: 6, borderRadius: 20,
-    borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.05)',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.2, shadowRadius: 6
+    padding: 16, backgroundColor: '#FFFFFF', marginVertical: 6, borderRadius: 20,
+    borderWidth: 1.5, borderColor: 'rgba(28, 28, 30, 0.05)',
+    shadowColor: '#1C1C1E', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 6
   },
-  quizTitle: { fontWeight: '800', color: '#ffffff', fontSize: 16 },
-  quizDesc: { color: '#94a3b8', marginTop: 4, fontSize: 13, fontWeight: '500' },
+  quizTitle: { fontWeight: '800', color: '#1C1C1E', fontSize: 16 },
+  quizDesc: { color: '#57524A', marginTop: 4, fontSize: 13, fontWeight: '500' },
   quizBtn: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 12 },
-  quizBtnSolve: { backgroundColor: '#8b5cf6' },
-  quizBtnSolved: { backgroundColor: 'rgba(16, 185, 129, 0.12)' },
-  quizBtnText: { color: '#ffffff', fontWeight: '800', fontSize: 11 },
+  quizBtnSolve: { backgroundColor: '#1C1C1E' },
+  quizBtnSolved: { backgroundColor: 'rgba(46, 139, 87, 0.12)' },
+  quizBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 11 },
 
   mainStartBtn: { 
-    backgroundColor: '#10b981', padding: 16, borderRadius: 18, alignItems: 'center',
-    shadowColor: '#10b981', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.4, shadowRadius: 8,
-    borderWidth: 1.5, borderColor: '#34d399'
+    backgroundColor: '#2E8B57', padding: 16, borderRadius: 18, alignItems: 'center',
+    shadowColor: '#1C1C1E', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 8,
+    borderWidth: 1.5, borderColor: '#2E8B57'
   },
-  mainStartBtnText: { color: '#090816', fontWeight: '900', fontSize: 14, letterSpacing: 0.5 },
+  mainStartBtnText: { color: '#FFFFFF', fontWeight: '900', fontSize: 14, letterSpacing: 0.5 },
   actionCardBtn: {
     padding: 16, borderRadius: 18, alignItems: 'center', borderWidth: 1.5,
   }

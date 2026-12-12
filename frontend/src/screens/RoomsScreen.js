@@ -6,6 +6,8 @@ import api from '../api/client'
 import services from '../api/services'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useIsFocused } from '@react-navigation/native'
+import { Ionicons } from '@expo/vector-icons'
+import { type } from '../theme'
 
 export default function RoomsScreen({ navigation }) {
   const [sections, setSections] = useState([])
@@ -134,28 +136,31 @@ export default function RoomsScreen({ navigation }) {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#090816' }}>
-      <View style={{ padding: 12 }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#F5F0E8' }}>
+      <View style={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 4 }}>
+        <Text style={{ ...type.display }}>Odalar</Text>
+        <Text style={{ ...type.body, marginTop: 4, marginBottom: 14 }}>Arkadaşlarınla yarış, oda kur ya da koda göre katıl</Text>
         <View style={[styles.searchContainer, { flexDirection: 'row', alignItems: 'center' }]}>
+          <Ionicons name="search" size={18} color="#9A928A" style={{ marginLeft: 8 }} />
           <TextInput
             style={[styles.searchBar, { flex: 1 }]}
-            placeholder="🔍 Arena Ara (İsim veya Kod ile)"
-            placeholderTextColor="#6b7280"
+            placeholder="Oda ara (isim veya kod)"
+            placeholderTextColor="#9A928A"
             value={searchQuery}
             onChangeText={(text) => setSearchQuery(text.toUpperCase())}
             autoCapitalize="characters"
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={() => setSearchQuery('')} style={{ padding: 8 }}>
-              <View style={{ backgroundColor: '#2d256b', borderRadius: 12, width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={{ color: '#a78bfa', fontSize: 12, fontWeight: '900' }}>✕</Text>
+              <View style={{ backgroundColor: '#EFE8DC', borderRadius: 12, width: 24, height: 24, alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name="close" size={14} color="#1C1C1E" />
               </View>
             </TouchableOpacity>
           )}
         </View>
       </View>
       {loading ? (
-        <ActivityIndicator size="large" color="#8b5cf6" style={{ marginTop: 50 }} />
+        <ActivityIndicator size="large" color="#E4572E" style={{ marginTop: 50 }} />
       ) : (
         <SectionList
           sections={sections}
@@ -168,8 +173,8 @@ export default function RoomsScreen({ navigation }) {
               <Text style={styles.sectionTitle}>{title.toUpperCase()}</Text>
             </View>
           )}
-          contentContainerStyle={{ padding: 8, paddingBottom: 100 }}
-          ListEmptyComponent={<Text style={{ textAlign: 'center', marginTop: 40, color: '#94a3b8', fontWeight: '600' }}>Aramaya uygun oda bulunamadı.</Text>}
+          contentContainerStyle={{ padding: 8, paddingBottom: 190 }}
+          ListEmptyComponent={<Text style={{ textAlign: 'center', marginTop: 40, color: '#57524A', fontWeight: '600' }}>Aramaya uygun oda bulunamadı.</Text>}
         />
       )}
 
@@ -181,14 +186,14 @@ export default function RoomsScreen({ navigation }) {
             <Text style={styles.modalTitle}>Yeni Arena Kur 🚀</Text>
             <TextInput 
               placeholder='Arena Adı' 
-              placeholderTextColor="#6b7280" 
+              placeholderTextColor="#9A928A" 
               style={styles.input} 
               value={name} 
               onChangeText={setName} 
             />
             <TextInput 
               placeholder='Açıklama' 
-              placeholderTextColor="#6b7280" 
+              placeholderTextColor="#9A928A" 
               style={styles.input} 
               value={description} 
               onChangeText={setDescription} 
@@ -196,7 +201,7 @@ export default function RoomsScreen({ navigation }) {
 
             {creating ? (
               <View style={{ padding: 12 }}>
-                <ActivityIndicator size='small' color='#8b5cf6' />
+                <ActivityIndicator size='small' color='#E4572E' />
               </View>
             ) : (
               <TouchableOpacity onPress={createRoom} style={styles.primaryBtn} activeOpacity={0.85}>
@@ -216,27 +221,27 @@ export default function RoomsScreen({ navigation }) {
 const styles = StyleSheet.create({
   modalWrap: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'center', alignItems: 'center' },
   modal: { 
-    backgroundColor: '#110d29', padding: 24, borderRadius: 24, width: '90%',
-    borderWidth: 1.5, borderColor: '#1f1b44',
+    backgroundColor: '#FFFFFF', padding: 24, borderRadius: 24, width: '90%',
+    borderWidth: 1.5, borderColor: '#E6DED1',
   },
-  modalTitle: { fontSize: 20, fontWeight: '800', color: '#ffffff', marginBottom: 16, textAlign: 'center' },
+  modalTitle: { fontSize: 20, fontWeight: '800', color: '#1C1C1E', marginBottom: 16, textAlign: 'center' },
   input: { 
-    backgroundColor: '#151130', padding: 14, borderRadius: 14, marginBottom: 12,
-    borderWidth: 1, borderColor: '#2d256b', color: '#f8fafc', fontWeight: '500' 
+    backgroundColor: '#FFFFFF', padding: 14, borderRadius: 14, marginBottom: 12,
+    borderWidth: 1, borderColor: '#E6DED1', color: '#1C1C1E', fontWeight: '500' 
   },
   primaryBtn: { 
-    backgroundColor: '#ec4899', padding: 16, borderRadius: 16, alignItems: 'center', marginTop: 8,
-    shadowColor: '#ec4899', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 6,
+    backgroundColor: '#E4572E', padding: 16, borderRadius: 16, alignItems: 'center', marginTop: 8,
+    shadowColor: '#1C1C1E', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 6,
   },
-  primaryBtnText: { color: '#fff', fontWeight: '800', letterSpacing: 0.5 },
-  cancelBtn: { backgroundColor: '#251b4f', padding: 14, borderRadius: 14, alignItems: 'center', marginTop: 10 },
-  cancelBtnText: { color: '#a78bfa', fontWeight: '700' },
-  sectionHeader: { backgroundColor: '#090816', paddingVertical: 12, paddingHorizontal: 12 },
-  sectionTitle: { fontSize: 11, fontWeight: '800', color: '#94a3b8', letterSpacing: 1.5 },
+  primaryBtnText: { color: '#FFFFFF', fontWeight: '800', letterSpacing: 0.5 },
+  cancelBtn: { backgroundColor: '#EFE8DC', padding: 14, borderRadius: 14, alignItems: 'center', marginTop: 10 },
+  cancelBtnText: { color: '#E4572E', fontWeight: '700' },
+  sectionHeader: { backgroundColor: '#F5F0E8', paddingVertical: 12, paddingHorizontal: 20 },
+  sectionTitle: { fontSize: 11, fontWeight: '800', color: '#57524A', letterSpacing: 1.5 },
   searchContainer: {
-    backgroundColor: '#151130', borderRadius: 18,
-    borderWidth: 1.5, borderColor: '#2d256b',
+    backgroundColor: '#FFFFFF', borderRadius: 18,
+    borderWidth: 1.5, borderColor: '#E6DED1',
     paddingHorizontal: 8,
   },
-  searchBar: { padding: 12, fontSize: 14, color: '#f8fafc', fontWeight: '500' }
+  searchBar: { padding: 12, fontSize: 14, color: '#1C1C1E', fontWeight: '500' }
 })

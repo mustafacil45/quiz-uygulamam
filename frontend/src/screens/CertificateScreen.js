@@ -15,14 +15,14 @@ export default function CertificateScreen({ route, navigation }) {
 
     let level = 'A1';
     let levelText = 'Başlangıç';
-    let color = '#3498db';
+    let color = '#3D5A80';
 
-    if (percentage >= 95) { level = 'C2'; levelText = 'Uzman'; color = '#8e44ad'; }
-    else if (percentage >= 85) { level = 'C1'; levelText = 'İleri'; color = '#9b59b6'; }
-    else if (percentage >= 70) { level = 'B2'; levelText = 'İyi'; color = '#2ecc71'; }
-    else if (percentage >= 55) { level = 'B1'; levelText = 'Orta'; color = '#27ae60'; }
-    else if (percentage >= 40) { level = 'A2'; levelText = 'Temel'; color = '#f1c40f'; }
-    else { level = 'A1'; levelText = 'Başlangıç'; color = '#e74c3c'; }
+    if (percentage >= 95) { level = 'C2'; levelText = 'Uzman'; color = '#2F6B4F'; }
+    else if (percentage >= 85) { level = 'C1'; levelText = 'İleri'; color = '#2E8B57'; }
+    else if (percentage >= 70) { level = 'B2'; levelText = 'İyi'; color = '#3D5A80'; }
+    else if (percentage >= 55) { level = 'B1'; levelText = 'Orta'; color = '#E0A526'; }
+    else if (percentage >= 40) { level = 'A2'; levelText = 'Temel'; color = '#E4572E'; }
+    else { level = 'A1'; levelText = 'Başlangıç'; color = '#D64545'; }
 
     const onShare = async () => {
         try {
@@ -91,27 +91,27 @@ export default function CertificateScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-    container: { flexGrow: 1, backgroundColor: '#2c3e50', padding: 20, alignItems: 'center', justifyContent: 'center' },
-    certificateContainer: { backgroundColor: '#fff', width: '100%', borderRadius: 10, padding: 10, elevation: 5 },
-    border: { borderWidth: 4, borderColor: '#ecf0f1', padding: 20, alignItems: 'center', borderRadius: 6, borderStyle: 'double' },
+    container: { flexGrow: 1, backgroundColor: '#F5F0E8', padding: 20, alignItems: 'center', justifyContent: 'center' },
+    certificateContainer: { backgroundColor: '#FFFFFF', width: '100%', borderRadius: 24, padding: 10, elevation: 4, shadowColor: '#1C1C1E', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.08, shadowRadius: 14 },
+    border: { borderWidth: 4, borderColor: '#EFE8DC', padding: 20, alignItems: 'center', borderRadius: 18, borderStyle: 'double' },
     header: { alignItems: 'center', marginBottom: 20 },
-    title: { fontSize: 24, fontWeight: '900', color: '#2c3e50', marginTop: 10, letterSpacing: 2 },
-    presented: { fontSize: 16, color: '#7f8c8d', marginVertical: 5 },
+    title: { fontSize: 24, fontWeight: '900', color: '#1C1C1E', marginTop: 10, letterSpacing: 2 },
+    presented: { fontSize: 16, color: '#57524A', marginVertical: 5 },
     avatar: { marginTop: 6, marginBottom: 4, borderWidth: 3 },
     name: { fontSize: 28, fontWeight: 'bold', marginVertical: 10, textTransform: 'uppercase' },
     quizInfo: { alignItems: 'center', marginVertical: 15 },
-    quizTitle: { fontSize: 20, fontWeight: '600', color: '#34495e', textAlign: 'center' },
-    roomName: { fontSize: 14, color: '#95a5a6', marginTop: 4, fontStyle: 'italic' },
-    completedText: { fontSize: 14, color: '#7f8c8d', marginTop: 8 },
-    statsRow: { flexDirection: 'row', justifyContent: 'space-around', width: '100%', marginVertical: 20, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#eee', paddingVertical: 15 },
+    quizTitle: { fontSize: 20, fontWeight: '600', color: '#1C1C1E', textAlign: 'center' },
+    roomName: { fontSize: 14, color: '#9A928A', marginTop: 4, fontStyle: 'italic' },
+    completedText: { fontSize: 14, color: '#57524A', marginTop: 8 },
+    statsRow: { flexDirection: 'row', justifyContent: 'space-around', width: '100%', marginVertical: 20, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#E6DED1', paddingVertical: 15 },
     statBox: { alignItems: 'center' },
-    statLabel: { fontSize: 12, color: '#95a5a6', textTransform: 'uppercase' },
+    statLabel: { fontSize: 12, color: '#9A928A', textTransform: 'uppercase' },
     statValue: { fontSize: 32, fontWeight: 'bold' },
-    levelText: { fontSize: 14, color: '#7f8c8d' },
+    levelText: { fontSize: 14, color: '#57524A' },
     footer: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', alignItems: 'center', marginTop: 10 },
-    date: { fontSize: 14, color: '#bdc3c7' },
+    date: { fontSize: 14, color: '#9A928A' },
     shareBtn: { flexDirection: 'row', alignItems: 'center', padding: 15, borderRadius: 30, marginTop: 30, width: '80%', justifyContent: 'center', elevation: 3 },
-    shareText: { color: '#fff', fontWeight: 'bold', fontSize: 16, marginLeft: 10 },
+    shareText: { color: '#FFFFFF', fontWeight: '800', fontSize: 16, marginLeft: 10 },
     closeBtn: { marginTop: 15, padding: 10 },
-    closeText: { color: '#bdc3c7', fontSize: 16 }
+    closeText: { color: '#57524A', fontSize: 16, fontWeight: '700' }
 });

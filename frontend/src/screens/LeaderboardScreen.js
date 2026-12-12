@@ -1,118 +1,131 @@
 import React, { useEffect, useState } from 'react'
-import { View, Text, StyleSheet, FlatList, ActivityIndicator } from 'react-native'
-import api from '../api/client'
+import { View, Text, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
+import api from '../api/client'
 import Avatar from '../components/Avatar'
+import { colors, radius, shadow, type, cardPalette } from '../theme'
 
-export default function LeaderboardScreen() {
+const MEDAL = { 1: colors.mustard, 2: '#A7A29A', 3: colors.coral }
+
+export default function LeaderboardScreen({ navigation }) {
+  const insets = useSafeAreaInsets()
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    loadLeaderboard()
+    api.get('/api/users/leaderboard')
+      .then((res) => setUsers(res.data))
+      .catch((e) => console.log('Leaderboard err:', e))
+      .finally(() => setLoading(false))
   }, [])
 
-  const loadLeaderboard = async () => {
-    try {
-      const res = await api.get('/api/users/leaderboard')
-      setUsers(res.data)
-    } catch (e) {
-      console.log('Leaderboard err:', e)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const top3 = users.filter((u) => u.rank <= 3)
+  const rest = users.filter((u) => u.rank > 3)
+  // Kursu sirasi: 2 - 1 - 3
+  const podium = [2, 1, 3].map((r) => top3.find((u) => u.rank === r)).filter(Boolean)
 
-  const renderItem = ({ item }) => {
-    let rankColor = '#94a3b8'
-    let icon = null
-    let borderGlow = 'rgba(255, 255, 255, 0.05)'
-
-    if (item.rank === 1) {
-      rankColor = '#fbbf24'
-      icon = <Ionicons name="trophy" size={22} color={rankColor} />
-      borderGlow = 'rgba(251, 191, 36, 0.3)'
-    } else if (item.rank === 2) {
-      rankColor = '#94a3b8'
-      icon = <Ionicons name="trophy" size={18} color={rankColor} />
-      borderGlow = 'rgba(148, 163, 184, 0.2)'
-    } else if (item.rank === 3) {
-      rankColor = '#b45309'
-      icon = <Ionicons name="trophy" size={16} color={rankColor} />
-      borderGlow = 'rgba(180, 83, 9, 0.2)'
-    } else {
-      icon = <Text style={[styles.rankText, { color: rankColor }]}>#{item.rank}</Text>
-    }
-
-    return (
-      <View style={[styles.card, { borderColor: borderGlow }]}>
-        <View style={styles.rankContainer}>
-          {icon}
-        </View>
-        <Avatar uri={item.avatar_url} name={item.username} size={40} borderColor={rankColor} style={styles.avatar} />
-        <View style={styles.info}>
-          <Text style={styles.username}>{item.username}</Text>
-        </View>
-        <View style={styles.scoreContainer}>
-          <Text style={styles.score}>{item.score}</Text>
-          <Text style={styles.pts}>puan</Text>
-        </View>
+  const header = (
+    <View>
+      <View style={styles.topBar}>
+        <TouchableOpacity
+          style={styles.circleBtn}
+          onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+          accessibilityLabel="Geri"
+          hitSlop={10}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="arrow-back" size={22} color={colors.ink} />
+        </TouchableOpacity>
       </View>
-    )
-  }
+      <Text style={styles.title}>Sıralama</Text>
+      <Text style={styles.subtitle}>Genel sıralamada en yüksek puanlı oyuncular</Text>
 
-  if (loading) return <View style={styles.center}><ActivityIndicator size="large" color="#8b5cf6" /></View>
+      {podium.length > 0 && (
+        <View style={styles.podium}>
+          {podium.map((u) => {
+            const first = u.rank === 1
+            return (
+              <View key={u.user_id} style={[styles.podiumItem, first && styles.podiumFirst]}>
+                {first && <Ionicons name="trophy" size={26} color={colors.mustard} style={{ marginBottom: 4 }} />}
+                <View>
+                  <Avatar uri={u.avatar_url} name={u.username} size={first ? 84 : 66} borderColor={MEDAL[u.rank]} />
+                  <View style={[styles.rankDot, { backgroundColor: MEDAL[u.rank] }]}>
+                    <Text style={styles.rankDotText}>{u.rank}</Text>
+                  </View>
+                </View>
+                <Text style={[styles.podiumName, first && { fontSize: 17 }]} numberOfLines={1}>{u.username}</Text>
+                <Text style={styles.podiumScore}>{u.score} puan</Text>
+              </View>
+            )
+          })}
+        </View>
+      )}
+    </View>
+  )
+
+  if (loading) return <View style={styles.center}><ActivityIndicator size="large" color={colors.coral} /></View>
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <View style={styles.headerPulse} />
-        <Text style={styles.headerTitle}>LİDERLİK TABLOSU 🏆</Text>
-        <Text style={styles.headerSubtitle}>Genel sıralamada en yüksek puanlı şampiyonlar</Text>
-      </View>
-
       <FlatList
-        data={users}
-        keyExtractor={u => `${u.user_id}`}
-        renderItem={renderItem}
-        contentContainerStyle={{ padding: 16, paddingBottom: 60 }}
-        ListEmptyComponent={<Text style={styles.empty}>Henüz sıralama verisi bulunmuyor.</Text>}
+        data={rest}
+        keyExtractor={(u) => `${u.user_id}`}
+        ListHeaderComponent={header}
+        renderItem={({ item, index }) => (
+          <View style={styles.row}>
+            <View style={styles.rankCircle}><Text style={styles.rankText}>{item.rank}</Text></View>
+            <Avatar uri={item.avatar_url} name={item.username} size={44} borderColor={colors.surface} />
+            <Text style={styles.rowName} numberOfLines={1}>{item.username}</Text>
+            <View style={[styles.scoreBadge, { backgroundColor: cardPalette[index % cardPalette.length] }]}>
+              <Text style={styles.scoreBadgeText}>{item.score}</Text>
+            </View>
+          </View>
+        )}
+        ItemSeparatorComponent={() => <View style={styles.sep} />}
+        ListEmptyComponent={users.length === 0 ? <Text style={styles.empty}>Henüz sıralama verisi yok. İlk quizi çözen sen ol!</Text> : null}
+        contentContainerStyle={{ padding: 20, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40 }}
+        showsVerticalScrollIndicator={false}
       />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#090816' },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#090816' },
-  header: { 
-    padding: 24, backgroundColor: '#110d29', paddingTop: 64, 
-    borderBottomLeftRadius: 30, borderBottomRightRadius: 30,
-    borderBottomWidth: 1.5, borderColor: '#3b2f63',
-    position: 'relative', overflow: 'hidden'
+  container: { flex: 1, backgroundColor: colors.bg },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg },
+  topBar: { flexDirection: 'row', marginBottom: 14 },
+  circleBtn: {
+    width: 46, height: 46, borderRadius: 23, backgroundColor: colors.surface,
+    alignItems: 'center', justifyContent: 'center', ...shadow,
   },
-  headerPulse: {
-    position: 'absolute', top: -30, right: -30,
-    width: 140, height: 140, borderRadius: 70,
-    backgroundColor: 'rgba(236, 72, 153, 0.06)',
-  },
-  headerTitle: { fontSize: 22, fontWeight: '900', color: '#fff', textAlign: 'center', letterSpacing: 1 },
-  headerSubtitle: { color: '#a78bfa', textAlign: 'center', marginTop: 6, fontWeight: '600', fontSize: 13 },
+  title: { ...type.display },
+  subtitle: { ...type.body, marginTop: 4 },
 
-  card: { 
-    flexDirection: 'row', alignItems: 'center', backgroundColor: '#110d29', 
-    padding: 16, borderRadius: 20, marginBottom: 12, 
-    borderWidth: 1.5,
-    shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 6, shadowOffset: { width: 0, height: 4 },
-    elevation: 3 
+  podium: {
+    flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-around',
+    marginTop: 26, marginBottom: 22, paddingVertical: 20, backgroundColor: colors.surface, borderRadius: radius.xl, ...shadow,
   },
-  rankContainer: { width: 36, alignItems: 'center', justifyContent: 'center' },
-  rankText: { fontSize: 14, fontWeight: '900' },
-  info: { flex: 1, paddingHorizontal: 16 },
-  avatar: { marginRight: 12 },
-  username: { fontSize: 16, fontWeight: '800', color: '#ffffff' },
-  scoreContainer: { alignItems: 'flex-end' },
-  score: { fontSize: 18, fontWeight: '900', color: '#d946ef' },
-  pts: { fontSize: 10, color: '#94a3b8', fontWeight: '700', marginTop: 2 },
-  empty: { textAlign: 'center', padding: 40, color: '#64748b', fontWeight: '600', fontStyle: 'italic' }
+  podiumItem: { alignItems: 'center', flex: 1, paddingHorizontal: 4 },
+  podiumFirst: { marginBottom: 14 },
+  rankDot: {
+    position: 'absolute', bottom: -6, alignSelf: 'center', width: 24, height: 24, borderRadius: 12,
+    alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.surface,
+  },
+  rankDotText: { fontSize: 12, fontWeight: '900', color: colors.onDark },
+  podiumName: { fontSize: 15, fontWeight: '800', color: colors.ink, marginTop: 12 },
+  podiumScore: { fontSize: 12, fontWeight: '700', color: colors.muted, marginTop: 2 },
+
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
+  sep: { height: 1, backgroundColor: colors.border },
+  rankCircle: {
+    width: 34, height: 34, borderRadius: 17, backgroundColor: colors.surface,
+    alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border,
+  },
+  rankText: { fontSize: 14, fontWeight: '900', color: colors.inkSoft },
+  rowName: { flex: 1, fontSize: 16, fontWeight: '800', color: colors.ink },
+  scoreBadge: { minWidth: 52, height: 40, borderRadius: 20, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center' },
+  scoreBadgeText: { fontSize: 14, fontWeight: '900', color: colors.onDark },
+  empty: { ...type.body, textAlign: 'center', marginTop: 10 },
 })

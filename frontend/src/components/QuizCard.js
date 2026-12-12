@@ -1,75 +1,62 @@
 import React from 'react'
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
+import { colors, radius, shadow, categoryOf } from '../theme'
 
-export default function QuizCard({ quiz, onStart, fullWidth, isSolved }) {
+// Buyuk renkli quiz karti: baslik, aciklama, soru sayisi, oynat butonu
+export default function QuizCard({ quiz, onStart, isSolved, index = 0, fullWidth = true }) {
+  const cat = categoryOf(quiz, index)
+  const count = quiz.questions?.length || 0
   return (
-    <View style={[styles.card, fullWidth && styles.fullWidthCard]}>
-      <View style={styles.headerRow}>
-        <Text style={styles.title} numberOfLines={2}>{quiz.title}</Text>
-        <View style={[styles.badge, styles[`difficulty_${quiz.difficulty || 'medium'}`]]}>
-          <Text style={styles.badgeText}>{(quiz.difficulty || 'medium').toUpperCase()}</Text>
+    <TouchableOpacity
+      style={[styles.card, { backgroundColor: cat.color }, !fullWidth && styles.compact]}
+      onPress={() => onStart && onStart(quiz)}
+      activeOpacity={0.88}
+    >
+      <Ionicons name={cat.icon} size={130} color="rgba(255,255,255,0.13)" style={styles.bgIcon} />
+
+      <View style={styles.row}>
+        <View style={styles.textCol}>
+          <Text style={styles.title} numberOfLines={2}>{quiz.title}</Text>
+          <Text style={styles.desc} numberOfLines={2}>{quiz.description || 'Bilgini sına, puanını topla.'}</Text>
+        </View>
+        <View style={styles.playBtn}>
+          <Ionicons name={isSolved && !quiz.is_retakeable ? 'checkmark' : 'play'} size={22} color={colors.ink} style={!isSolved && { marginLeft: 3 }} />
         </View>
       </View>
-      <Text style={styles.desc} numberOfLines={3}>{quiz.description || 'Bu quiz için açıklama belirtilmemiş.'}</Text>
-      <View style={[styles.footer, isSolved && { justifyContent: 'space-between', flexDirection: 'row', alignItems: 'center' }]}>
+
+      <View style={styles.footer}>
+        <View style={styles.metaChip}>
+          <Ionicons name="document-text-outline" size={14} color={colors.onDark} />
+          <Text style={styles.metaText}>{count} Soru</Text>
+        </View>
         {isSolved && (
-          <View style={styles.solvedBadge}>
-            <Text style={styles.solvedText}>TAMAMLANDI ✓</Text>
+          <View style={styles.metaChip}>
+            <Ionicons name="checkmark-circle" size={14} color={colors.onDark} />
+            <Text style={styles.metaText}>Tamamlandı</Text>
           </View>
         )}
-        <TouchableOpacity style={styles.startBtn} onPress={() => onStart && onStart(quiz)} activeOpacity={0.8}>
-          <Text style={styles.startBtnText}>BAŞLA ⚡</Text>
-        </TouchableOpacity>
       </View>
-    </View>
+    </TouchableOpacity>
   )
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: '#110d29',
-    borderRadius: 20,
-    padding: 16,
-    margin: 8,
-    width: 230,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 5,
+  card: { borderRadius: radius.xl, padding: 20, minHeight: 150, overflow: 'hidden', justifyContent: 'space-between', ...shadow },
+  compact: { width: 260 },
+  bgIcon: { position: 'absolute', right: -16, bottom: -22 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  textCol: { flex: 1 },
+  title: { fontSize: 24, fontWeight: '900', color: colors.onDark, letterSpacing: -0.5 },
+  desc: { fontSize: 14, fontWeight: '600', color: 'rgba(255,255,255,0.88)', marginTop: 6, lineHeight: 19 },
+  playBtn: {
+    width: 52, height: 52, borderRadius: 26, backgroundColor: colors.surface,
+    alignItems: 'center', justifyContent: 'center',
   },
-  fullWidthCard: {
-    width: 'auto',
-    alignSelf: 'stretch',
-    marginHorizontal: 4,
+  footer: { flexDirection: 'row', gap: 8, marginTop: 18 },
+  metaChip: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    backgroundColor: 'rgba(0,0,0,0.16)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill,
   },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 6 },
-  title: { fontSize: 16, fontWeight: '800', color: '#ffffff', flex: 1 },
-  badge: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10 },
-  badgeText: { color: '#fff', fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
-  difficulty_easy: { backgroundColor: 'rgba(52, 211, 153, 0.15)', borderWidth: 1, borderColor: '#34d399' },
-  difficulty_medium: { backgroundColor: 'rgba(251, 191, 36, 0.15)', borderWidth: 1, borderColor: '#fbbf24' },
-  difficulty_hard: { backgroundColor: 'rgba(239, 68, 68, 0.15)', borderWidth: 1, borderColor: '#ef4444' },
-  desc: { marginTop: 10, color: '#94a3b8', fontSize: 13, lineHeight: 18, minHeight: 36 },
-  footer: { marginTop: 14, alignItems: 'flex-end' },
-  startBtn: { 
-    backgroundColor: '#8b5cf6', paddingVertical: 8, paddingHorizontal: 16, borderRadius: 12,
-    shadowColor: '#8b5cf6', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.3, shadowRadius: 5
-  },
-  startBtnText: { color: '#fff', fontWeight: '800', fontSize: 11 },
-  solvedBadge: {
-    backgroundColor: '#10b981',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: '#34d399',
-    shadowColor: '#10b981',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.4,
-    shadowRadius: 4,
-  },
-  solvedText: { color: '#090816', fontWeight: '900', fontSize: 9, letterSpacing: 0.5 }
+  metaText: { fontSize: 12, fontWeight: '800', color: colors.onDark },
 })

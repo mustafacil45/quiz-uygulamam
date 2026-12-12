@@ -11,13 +11,12 @@ export default function FAB({ onPress, label = '+' }) {
 
 const styles = StyleSheet.create({
   fab: { 
-    position: 'absolute', right: 20, bottom: 30, 
-    backgroundColor: '#ec4899', width: 56, height: 56, borderRadius: 28, 
+    position: 'absolute', right: 20, bottom: 112, // yuzen alt menunun ustunde 
+    backgroundColor: '#E4572E', width: 56, height: 56, borderRadius: 28, 
     alignItems: 'center', justifyContent: 'center', 
-    shadowColor: '#ec4899', shadowOffset: {width: 0, height: 6}, 
-    shadowOpacity: 0.6, shadowRadius: 10,
-    borderWidth: 1.5, borderColor: '#f472b6',
+    shadowColor: '#1C1C1E', shadowOffset: {width: 0, height: 6}, 
+    shadowOpacity: 0.08, shadowRadius: 10,
     elevation: 8,
   },
-  txt: { color: '#fff', fontSize: 28, fontWeight: '800', marginTop: -2 }
+  txt: { color: '#FFFFFF', fontSize: 28, fontWeight: '800', marginTop: -2 }
 })

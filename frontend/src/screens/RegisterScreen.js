@@ -56,7 +56,7 @@ export default function RegisterScreen({ navigation }) {
             <TextInput
               style={styles.input}
               placeholder="Kullanıcı Adı"
-              placeholderTextColor="#64748b"
+              placeholderTextColor="#9A928A"
               value={username}
               onChangeText={setUsername}
               autoCapitalize="none"
@@ -65,7 +65,7 @@ export default function RegisterScreen({ navigation }) {
             <TextInput
               style={styles.input}
               placeholder="E-posta"
-              placeholderTextColor="#64748b"
+              placeholderTextColor="#9A928A"
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
@@ -76,7 +76,7 @@ export default function RegisterScreen({ navigation }) {
               <TextInput
                 style={styles.passwordInput}
                 placeholder="Şifre"
-                placeholderTextColor="#64748b"
+                placeholderTextColor="#9A928A"
                 secureTextEntry={!showPassword}
                 value={password}
                 onChangeText={setPassword}
@@ -88,12 +88,12 @@ export default function RegisterScreen({ navigation }) {
                 accessibilityRole="button"
                 accessibilityLabel={showPassword ? 'Şifreyi gizle' : 'Şifreyi göster'}
               >
-                <MaterialIcons name={showPassword ? 'visibility-off' : 'visibility'} size={22} color="#a78bfa" />
+                <MaterialIcons name={showPassword ? 'visibility-off' : 'visibility'} size={22} color="#E4572E" />
               </TouchableOpacity>
             </View>
 
             <TouchableOpacity style={[styles.primaryButton, saving && styles.disabled]} onPress={register} disabled={saving} activeOpacity={0.85}>
-              {saving ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryButtonText}>Kayıt Ol</Text>}
+              {saving ? <ActivityIndicator color="#1C1C1E" /> : <Text style={styles.primaryButtonText}>Kayıt Ol</Text>}
             </TouchableOpacity>
 
             <TouchableOpacity style={styles.secondaryButton} onPress={() => navigation.navigate('Login')} activeOpacity={0.8}>
@@ -107,7 +107,7 @@ export default function RegisterScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#090816' },
+  safe: { flex: 1, backgroundColor: '#F5F0E8' },
   flex: { flex: 1 },
   scrollContent: {
     flexGrow: 1,
@@ -116,51 +116,51 @@ const styles = StyleSheet.create({
     paddingVertical: 28,
   },
   card: {
-    backgroundColor: '#110d29',
+    backgroundColor: '#FFFFFF',
     borderRadius: 24,
     padding: 24,
     borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
-    shadowColor: '#000',
-    shadowOpacity: 0.3,
+    borderColor: 'rgba(28, 28, 30, 0.05)',
+    shadowColor: '#1C1C1E',
+    shadowOpacity: 0.08,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 8 },
     elevation: 5,
   },
-  eyebrow: { color: '#ec4899', fontWeight: '900', marginBottom: 6, letterSpacing: 1 },
-  title: { fontSize: 28, fontWeight: '800', color: '#ffffff' },
-  subtitle: { color: '#94a3b8', fontSize: 14, marginTop: 6, marginBottom: 24, lineHeight: 20, fontWeight: '500' },
+  eyebrow: { color: '#E4572E', fontWeight: '900', marginBottom: 6, letterSpacing: 1 },
+  title: { fontSize: 28, fontWeight: '800', color: '#1C1C1E' },
+  subtitle: { color: '#57524A', fontSize: 14, marginTop: 6, marginBottom: 24, lineHeight: 20, fontWeight: '500' },
   input: {
     height: 52,
     borderWidth: 1.5,
-    borderColor: '#2d256b',
-    backgroundColor: '#151130',
+    borderColor: '#E6DED1',
+    backgroundColor: '#FFFFFF',
     borderRadius: 14,
     paddingHorizontal: 14,
     marginBottom: 14,
     fontSize: 15,
-    color: '#ffffff',
+    color: '#1C1C1E',
     fontWeight: '500',
   },
   passwordWrap: {
     height: 52,
     borderWidth: 1.5,
-    borderColor: '#2d256b',
-    backgroundColor: '#151130',
+    borderColor: '#E6DED1',
+    backgroundColor: '#FFFFFF',
     borderRadius: 14,
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 20,
   },
-  passwordInput: { flex: 1, height: '100%', paddingHorizontal: 14, fontSize: 15, color: '#ffffff', fontWeight: '500' },
+  passwordInput: { flex: 1, height: '100%', paddingHorizontal: 14, fontSize: 15, color: '#1C1C1E', fontWeight: '500' },
   eyeButton: { width: 52, height: 52, alignItems: 'center', justifyContent: 'center' },
   primaryButton: { 
-    backgroundColor: '#8b5cf6', borderRadius: 16, minHeight: 52, alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#8b5cf6', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 6,
-    borderWidth: 1.5, borderColor: '#a78bfa'
+    backgroundColor: '#1C1C1E', borderRadius: 16, minHeight: 52, alignItems: 'center', justifyContent: 'center',
+    shadowColor: '#1C1C1E', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.08, shadowRadius: 6,
+    borderWidth: 1.5, borderColor: '#E6DED1'
   },
-  primaryButtonText: { color: '#fff', fontSize: 16, fontWeight: '800', letterSpacing: 0.5 },
+  primaryButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800', letterSpacing: 0.5 },
   secondaryButton: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 12 },
   disabled: { opacity: 0.6 },
-  secondaryButtonText: { color: '#ec4899', fontSize: 14, fontWeight: '800' },
+  secondaryButtonText: { color: '#E4572E', fontSize: 14, fontWeight: '800' },
 })

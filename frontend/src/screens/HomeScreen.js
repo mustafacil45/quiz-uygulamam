@@ -55,17 +55,17 @@ export default function HomeScreen({ navigation }) {
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <TouchableOpacity 
                   onPress={() => navigation.navigate('Leaderboard')} 
-                  style={[styles.headerBtn, { backgroundColor: 'rgba(251, 191, 36, 0.12)', borderColor: '#fbbf24' }]}
+                  style={[styles.headerBtn, { backgroundColor: 'rgba(251, 191, 36, 0.12)', borderColor: '#E0A526' }]}
                   activeOpacity={0.7}
                 >
-                  <Text style={[styles.seeAll, { color: '#fbbf24' }]}>🏆 Liderler</Text>
+                  <Text style={[styles.seeAll, { color: '#E0A526' }]}>🏆 Liderler</Text>
                 </TouchableOpacity>
                 <TouchableOpacity 
                   onPress={() => navigation.navigate('Rooms')}
-                  style={[styles.headerBtn, { backgroundColor: 'rgba(139, 92, 246, 0.12)', borderColor: '#8b5cf6' }]}
+                  style={[styles.headerBtn, { backgroundColor: 'rgba(228, 87, 46, 0.12)', borderColor: '#1C1C1E' }]}
                   activeOpacity={0.7}
                 >
-                  <Text style={[styles.seeAll, { color: '#a78bfa' }]}>Arenalar</Text>
+                  <Text style={[styles.seeAll, { color: '#E4572E' }]}>Arenalar</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -77,16 +77,16 @@ export default function HomeScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#090816' },
+  container: { flex: 1, backgroundColor: '#F5F0E8' },
   pageTitle: { 
-    fontSize: 20, fontWeight: '800', color: '#ffffff', 
+    fontSize: 20, fontWeight: '800', color: '#1C1C1E', 
     marginTop: 24, marginLeft: 12, letterSpacing: 0.5 
   },
   sectionHeader: { 
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', 
     paddingHorizontal: 12, marginTop: 24, marginBottom: 12 
   },
-  sectionTitle: { fontSize: 18, fontWeight: '800', color: '#ffffff' },
+  sectionTitle: { fontSize: 18, fontWeight: '800', color: '#1C1C1E' },
   headerBtn: {
     paddingHorizontal: 10, paddingVertical: 6, borderRadius: 12,
     borderWidth: 1,

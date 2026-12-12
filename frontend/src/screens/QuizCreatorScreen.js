@@ -173,7 +173,7 @@ export default function QuizCreatorScreen({ route, navigation }) {
         <TextInput 
           style={styles.input} 
           placeholder="Örn: Genel Kültür Testi" 
-          placeholderTextColor="#64748b"
+          placeholderTextColor="#9A928A"
           value={title} 
           onChangeText={setTitle} 
         />
@@ -182,7 +182,7 @@ export default function QuizCreatorScreen({ route, navigation }) {
         <TextInput 
           style={styles.input} 
           placeholder="Örn: Gündem" 
-          placeholderTextColor="#64748b"
+          placeholderTextColor="#9A928A"
           value={category} 
           onChangeText={setCategory} 
         />
@@ -191,30 +191,30 @@ export default function QuizCreatorScreen({ route, navigation }) {
         <TextInput 
           style={styles.input} 
           placeholder="easy" 
-          placeholderTextColor="#64748b"
+          placeholderTextColor="#9A928A"
           value={difficulty} 
           onChangeText={setDifficulty} 
         />
 
-        <View style={{ marginTop: 8, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: '#2d256b', backgroundColor: '#0f0b1b' }}>
+        <View style={{ marginTop: 8, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: '#E6DED1', backgroundColor: '#F5F0E8' }}>
           <TouchableOpacity onPress={() => setIsRetakeable(v => !v)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} activeOpacity={0.8}>
-            <View style={{ width: 22, height: 22, borderRadius: 6, backgroundColor: isRetakeable ? '#10b981' : '#151130', borderWidth: 1.2, borderColor: isRetakeable ? '#34d399' : '#2d256b', justifyContent: 'center', alignItems: 'center' }}>
+            <View style={{ width: 22, height: 22, borderRadius: 6, backgroundColor: isRetakeable ? '#2E8B57' : '#FFFFFF', borderWidth: 1.2, borderColor: isRetakeable ? '#2E8B57' : '#E6DED1', justifyContent: 'center', alignItems: 'center' }}>
               {isRetakeable && <View style={{ width: 10, height: 10, backgroundColor: '#fff', borderRadius: 3 }} />}
             </View>
-            <Text style={{ color: '#fff', fontWeight: '800' }}>✓ Quizi Tekrar Çözülebilir Yap</Text>
+            <Text style={{ color: '#1C1C1E', fontWeight: '800' }}>✓ Quizi Tekrar Çözülebilir Yap</Text>
           </TouchableOpacity>
 
           {isRetakeable && (
             <View style={{ marginTop: 12, paddingLeft: 8 }}>
-              <Text style={{ color: '#94a3b8', fontWeight: '800', marginBottom: 8 }}>Puanlama Modu:</Text>
+              <Text style={{ color: '#57524A', fontWeight: '800', marginBottom: 8 }}>Puanlama Modu:</Text>
               <TouchableOpacity onPress={() => setScoringMode('first_score')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 }} activeOpacity={0.8}>
-                <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: scoringMode === 'first_score' ? '#10b981' : '#2d256b', justifyContent: 'center', alignItems: 'center', backgroundColor: scoringMode === 'first_score' ? '#10b981' : '#151130' }}>
+                <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: scoringMode === 'first_score' ? '#2E8B57' : '#E6DED1', justifyContent: 'center', alignItems: 'center', backgroundColor: scoringMode === 'first_score' ? '#2E8B57' : '#FFFFFF' }}>
                   {scoringMode === 'first_score' && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff' }} />}
                 </View>
                 <Text style={{ color: '#c7f9d6', fontWeight: '800' }}>📍 İlk Çözülen Puan (First Score)</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => setScoringMode('best_score')} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }} activeOpacity={0.8}>
-                <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: scoringMode === 'best_score' ? '#f59e0b' : '#2d256b', justifyContent: 'center', alignItems: 'center', backgroundColor: scoringMode === 'best_score' ? '#f59e0b' : '#151130' }}>
+                <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 1.5, borderColor: scoringMode === 'best_score' ? '#E0A526' : '#E6DED1', justifyContent: 'center', alignItems: 'center', backgroundColor: scoringMode === 'best_score' ? '#E0A526' : '#FFFFFF' }}>
                   {scoringMode === 'best_score' && <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#fff' }} />}
                 </View>
                 <Text style={{ color: '#fce7a9', fontWeight: '800' }}>🏆 En Yüksek Puan (Best Score)</Text>
@@ -231,7 +231,7 @@ export default function QuizCreatorScreen({ route, navigation }) {
             <Text style={styles.qTitle}>Soru {idx + 1}</Text>
             {questions.length > 1 && (
               <TouchableOpacity onPress={() => removeQuestion(idx)} activeOpacity={0.8}>
-                <Text style={{ color: '#ef4444', fontWeight: '800', fontSize: 13 }}>Sil 🗑️</Text>
+                <Text style={{ color: '#D64545', fontWeight: '800', fontSize: 13 }}>Sil 🗑️</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -239,7 +239,7 @@ export default function QuizCreatorScreen({ route, navigation }) {
           <TextInput
             style={[styles.input, { minHeight: 72, textAlignVertical: 'top' }]}
             placeholder="Sorunuzu buraya yazın..."
-            placeholderTextColor="#64748b"
+            placeholderTextColor="#9A928A"
             value={q.text}
             onChangeText={(t) => updateQuestion(idx, 'text', t)}
             multiline
@@ -247,24 +247,24 @@ export default function QuizCreatorScreen({ route, navigation }) {
 
           <View style={{ marginBottom: 16 }}>
             <TouchableOpacity onPress={() => pickImage(idx)} style={styles.imgBtn} disabled={q.uploading} activeOpacity={0.8}>
-              {q.uploading ? <ActivityIndicator color="#fff" /> : <Text style={styles.imgBtnText}>{q.image_url ? 'Görseli Değiştir 🔄' : '📷 Görsel Ekle'}</Text>}
+              {q.uploading ? <ActivityIndicator color="#1C1C1E" /> : <Text style={styles.imgBtnText}>{q.image_url ? 'Görseli Değiştir 🔄' : '📷 Görsel Ekle'}</Text>}
             </TouchableOpacity>
             {q.image_url && (
               <Image
                 source={{ uri: q.image_url.startsWith('http') ? q.image_url : `${api.defaults.baseURL}${q.image_url}` }}
-                style={{ width: '100%', height: 160, marginTop: 10, borderRadius: 16, resizeMode: 'contain', backgroundColor: '#090816' }}
+                style={{ width: '100%', height: 160, marginTop: 10, borderRadius: 16, resizeMode: 'contain', backgroundColor: '#F5F0E8' }}
               />
             )}
           </View>
 
-          <Text style={[styles.label, { marginTop: 12, color: '#a78bfa' }]}>Seçenekler</Text>
+          <Text style={[styles.label, { marginTop: 12, color: '#E4572E' }]}>Seçenekler</Text>
           {q.choices.map((c, i) => (
             <View key={i} style={styles.choiceRow}>
               <View style={styles.choiceLetter}><Text style={styles.choiceLetterText}>{['A', 'B', 'C', 'D'][i]}</Text></View>
               <TextInput
                 style={[styles.input, { flex: 1, marginVertical: 0 }]}
                 placeholder={`Seçenek ${i + 1}`}
-                placeholderTextColor="#64748b"
+                placeholderTextColor="#9A928A"
                 value={c}
                 onChangeText={(t) => updateQuestion(idx, `choice:${i}`, t)}
               />
@@ -292,7 +292,7 @@ export default function QuizCreatorScreen({ route, navigation }) {
 
       {saving ? (
         <View style={{ padding: 12 }}>
-          <ActivityIndicator size="large" color="#ec4899" />
+          <ActivityIndicator size="large" color="#E4572E" />
         </View>
       ) : (
         <TouchableOpacity style={styles.saveBtn} onPress={saveQuiz} activeOpacity={0.85}>
@@ -304,26 +304,26 @@ export default function QuizCreatorScreen({ route, navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#090816' },
-  pageTitle: { fontSize: 22, fontWeight: '900', color: '#ffffff', marginTop: 24, marginBottom: 16, letterSpacing: 0.5 },
+  container: { flex: 1, backgroundColor: '#F5F0E8' },
+  pageTitle: { fontSize: 22, fontWeight: '900', color: '#1C1C1E', marginTop: 24, marginBottom: 16, letterSpacing: 0.5 },
   section: { marginBottom: 20 },
-  sectionTitle: { fontSize: 18, fontWeight: '800', color: '#ffffff', marginBottom: 12, letterSpacing: 0.5 },
+  sectionTitle: { fontSize: 18, fontWeight: '800', color: '#1C1C1E', marginBottom: 12, letterSpacing: 0.5 },
 
   input: {
-    backgroundColor: '#151130',
+    backgroundColor: '#FFFFFF',
     padding: 14,
     borderRadius: 14,
     borderWidth: 1.5,
-    borderColor: '#2d256b',
+    borderColor: '#E6DED1',
     fontSize: 15,
-    color: '#ffffff',
+    color: '#1C1C1E',
     fontWeight: '500',
     marginBottom: 12
   },
   label: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#94a3b8',
+    color: '#57524A',
     marginBottom: 6,
     marginLeft: 4,
     letterSpacing: 0.5
@@ -332,13 +332,13 @@ const styles = StyleSheet.create({
   qBox: {
     padding: 16,
     borderRadius: 24,
-    backgroundColor: '#110d29',
+    backgroundColor: '#FFFFFF',
     marginBottom: 20,
     borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
-    shadowColor: '#000',
+    borderColor: 'rgba(28, 28, 30, 0.05)',
+    shadowColor: '#1C1C1E',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.08,
     shadowRadius: 6,
     elevation: 3,
   },
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
   qTitle: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#ffffff'
+    color: '#1C1C1E'
   },
 
   choiceRow: {
@@ -365,12 +365,12 @@ const styles = StyleSheet.create({
     height: 36,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#251b4f',
+    backgroundColor: '#EFE8DC',
     borderRadius: 12,
   },
   choiceLetterText: {
     fontWeight: '900',
-    color: '#a78bfa'
+    color: '#E4572E'
   },
 
   choiceGridBtn: {
@@ -380,63 +380,61 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#2d256b',
-    backgroundColor: '#151130'
+    borderColor: '#E6DED1',
+    backgroundColor: '#FFFFFF'
   },
   choiceBtnActive: {
-    backgroundColor: '#10b981',
-    borderColor: '#34d399'
+    backgroundColor: '#2E8B57',
+    borderColor: '#2E8B57'
   },
   choiceText: {
     fontWeight: '800',
-    color: '#a78bfa',
+    color: '#E4572E',
     fontSize: 15
   },
   choiceTextActive: {
-    color: '#090816',
+    color: '#FFFFFF',
     fontWeight: '900',
     fontSize: 15
   },
 
   addBtn: {
-    backgroundColor: '#110d29',
+    backgroundColor: '#FFFFFF',
     borderWidth: 1.5,
-    borderColor: '#8b5cf6',
+    borderColor: '#1C1C1E',
     padding: 16,
     borderRadius: 18,
     alignItems: 'center',
     marginTop: 8,
-    shadowColor: '#8b5cf6',
+    shadowColor: '#1C1C1E',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.08,
     shadowRadius: 6,
   },
   addBtnText: {
-    color: '#c084fc',
+    color: '#E4572E',
     fontWeight: '800',
     fontSize: 15
   },
   saveBtn: {
-    backgroundColor: '#ec4899',
+    backgroundColor: '#E4572E',
     padding: 16,
     borderRadius: 18,
     alignItems: 'center',
-    shadowColor: '#ec4899',
+    shadowColor: '#1C1C1E',
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.08,
     shadowRadius: 8,
-    borderWidth: 1.5,
-    borderColor: '#f472b6',
   },
   saveBtnText: {
-    color: '#fff',
+    color: '#FFFFFF',
     fontWeight: '900',
     fontSize: 15,
     letterSpacing: 0.5
   },
   imgBtn: {
-    backgroundColor: '#251b4f',
-    borderColor: '#8b5cf6',
+    backgroundColor: '#EFE8DC',
+    borderColor: '#1C1C1E',
     borderWidth: 1,
     padding: 10,
     borderRadius: 12,
@@ -445,7 +443,7 @@ const styles = StyleSheet.create({
     marginBottom: 4
   },
   imgBtnText: {
-    color: '#a78bfa',
+    color: '#E4572E',
     fontWeight: '700',
     fontSize: 12
   }

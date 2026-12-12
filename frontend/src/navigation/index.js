@@ -23,9 +23,10 @@ export default function RootStack() {
     <Stack.Navigator 
       initialRouteName="Welcome"
       screenOptions={{
-        headerStyle: { backgroundColor: '#090816' },
-        headerTintColor: '#ffffff',
-        headerTitleStyle: { fontWeight: '800' },
+        headerStyle: { backgroundColor: '#F5F0E8' },
+        headerTintColor: '#1C1C1E',
+        headerTitleStyle: { fontWeight: '800', color: '#1C1C1E' },
+        contentStyle: { backgroundColor: '#F5F0E8' },
         headerShadowVisible: false,
         headerBackButtonDisplayMode: 'minimal', // v7: eski headerBackTitleVisible: false
       }}
@@ -49,7 +50,7 @@ export default function RootStack() {
       <Stack.Screen name="Duel" component={DuelScreen} options={{ title: 'Düello' }} />
 
 
-      <Stack.Screen name="Leaderboard" component={LeaderboardScreen} options={{ title: 'Liderlik Tablosu' }} />
+      <Stack.Screen name="Leaderboard" component={LeaderboardScreen} options={{ headerShown: false }} />
       <Stack.Screen name="MyResults" component={MyResultsScreen} options={{ title: 'Sonuçlarım' }} />
       <Stack.Screen name="MyRooms" component={MyRoomsScreen} options={{ title: 'Odalarım' }} />
       <Stack.Screen name="Certificate" component={CertificateScreen} options={{ title: 'Sertifika', headerShown: false }} />

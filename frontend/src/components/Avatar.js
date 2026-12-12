@@ -3,7 +3,7 @@ import { View, Text, Image, StyleSheet } from 'react-native'
 import { resolveMediaUrl, initialsOf } from '../utils/settings'
 
 // Profil fotoğrafı varsa onu, yoksa baş harfleri gösterir
-export default function Avatar({ uri, name, size = 48, borderColor = '#ec4899', style }) {
+export default function Avatar({ uri, name, size = 48, borderColor = '#FFFFFF', style }) {
   const src = resolveMediaUrl(uri)
   const radius = size / 2
   return (
@@ -19,7 +19,7 @@ export default function Avatar({ uri, name, size = 48, borderColor = '#ec4899', 
 
 const styles = StyleSheet.create({
   wrap: {
-    backgroundColor: '#8b5cf6',
+    backgroundColor: '#E4572E',
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',

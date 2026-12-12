@@ -28,7 +28,7 @@ export default function MyRoomsScreen({ navigation }) {
             activeOpacity={0.8}
         >
             <View style={styles.iconContainer}>
-                <MaterialIcons name="meeting-room" size={36} color="#8b5cf6" />
+                <MaterialIcons name="meeting-room" size={36} color="#E4572E" />
             </View>
             <View style={styles.info}>
                 <Text style={styles.roomName}>{item.name}</Text>
@@ -42,7 +42,7 @@ export default function MyRoomsScreen({ navigation }) {
 
     if (loading) return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#8b5cf6" />
+        <ActivityIndicator size="large" color="#E4572E" />
       </View>
     )
 
@@ -60,30 +60,30 @@ export default function MyRoomsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#090816' },
-    center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#090816' },
+    container: { flex: 1, backgroundColor: '#F5F0E8' },
+    center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#F5F0E8' },
     card: {
         flexDirection: 'row',
-        backgroundColor: '#110d29',
+        backgroundColor: '#FFFFFF',
         padding: 16,
         borderRadius: 20,
         marginBottom: 12,
         alignItems: 'center',
         borderWidth: 1.5,
-        borderColor: 'rgba(255, 255, 255, 0.05)',
-        shadowColor: '#000',
-        shadowOpacity: 0.2,
+        borderColor: 'rgba(28, 28, 30, 0.05)',
+        shadowColor: '#1C1C1E',
+        shadowOpacity: 0.08,
         shadowRadius: 6,
         elevation: 3
     },
     iconContainer: { marginRight: 14 },
     info: { flex: 1 },
-    roomName: { fontSize: 16, fontWeight: '800', color: '#ffffff' },
-    details: { fontSize: 12, color: '#94a3b8', marginTop: 4, fontWeight: '500' },
+    roomName: { fontSize: 16, fontWeight: '800', color: '#1C1C1E' },
+    details: { fontSize: 12, color: '#57524A', marginTop: 4, fontWeight: '500' },
     badge: { 
-      backgroundColor: '#251b4f', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12,
-      borderWidth: 1, borderColor: '#8b5cf6' 
+      backgroundColor: '#EFE8DC', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12,
+      borderWidth: 1, borderColor: '#1C1C1E' 
     },
-    badgeText: { color: '#c084fc', fontWeight: '800', fontSize: 11 },
-    empty: { textAlign: 'center', marginTop: 60, color: '#64748b', fontStyle: 'italic', fontWeight: '600' }
+    badgeText: { color: '#E4572E', fontWeight: '800', fontSize: 11 },
+    empty: { textAlign: 'center', marginTop: 60, color: '#9A928A', fontStyle: 'italic', fontWeight: '600' }
 })

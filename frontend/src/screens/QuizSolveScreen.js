@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { loadSettings } from '../utils/settings'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { colors, radius, shadow, categoryOf } from '../theme'
 
 export default function QuizSolveScreen({ route, navigation }) {
   const { quizId, isRetake } = route.params || {}
@@ -19,6 +20,7 @@ export default function QuizSolveScreen({ route, navigation }) {
   const [qIndex, setQIndex] = useState(0)
   const [score, setScore] = useState(0)
   const [totalScore, setTotalScore] = useState(0)
+  const [correctCount, setCorrectCount] = useState(0)
   const [status, setStatus] = useState('loading') // loading, ready, running, feedback, finished
   const [timer, setTimer] = useState(20)
   const [feedback, setFeedback] = useState(null) // { correct: bool, score: int, correctChoice: int }
@@ -139,6 +141,7 @@ export default function QuizSolveScreen({ route, navigation }) {
       } else {
         setTotalScore(data.total_score)
       }
+      if (data.correct) setCorrectCount(c => c + 1)
       setFeedback({
         correct: data.correct,
         score: data.score,
@@ -169,67 +172,77 @@ export default function QuizSolveScreen({ route, navigation }) {
   if (loading || !quiz) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#8b5cf6" />
+        <ActivityIndicator size="large" color={colors.coral} />
       </View>
     )
   }
 
+  const cat = categoryOf(quiz)
+  const total = quiz.questions.length
+
   if (status === 'finished') {
+    const ratio = total ? correctCount / total : 0
+    const headline = ratio === 1 ? 'Mükemmel, hepsi doğru!'
+      : ratio >= 0.5 ? 'Tebrikler, quizi\ntamamladın!'
+      : ratio > 0 ? 'Fena değil,\ndaha iyisi gelir!'
+      : 'Bu sefer olmadı,\ntekrar dene!'
     return (
-      <View style={[styles.container, { justifyContent: 'center' }]}>
+      <View style={[styles.screen, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 20 }]}>
         <View style={styles.resultCard}>
-          <View style={styles.trophyContainer}>
-            <Ionicons name="trophy" size={90} color="#fbbf24" />
+          <View style={[styles.resultBanner, { backgroundColor: cat.color }]}>
+            <Text style={styles.resultBannerText}>Doğru Cevap {correctCount}/{total}</Text>
           </View>
-          <Text style={styles.resultTitle}>QUIZ BİTTİ! 🎉</Text>
-          <Text style={styles.resultSub}>Kazanılan Toplam Skor</Text>
-          <Text style={styles.resultScore}>{totalScore} Puan</Text>
-          <TouchableOpacity style={styles.btn} onPress={exitQuiz} activeOpacity={0.85}>
-            <Text style={styles.btnText}>Ana Sayfaya Dön</Text>
-          </TouchableOpacity>
+          <View style={styles.resultBody}>
+            <View style={[styles.medal, { backgroundColor: cat.color }]}>
+              <Ionicons name="trophy" size={44} color={colors.onDark} />
+              <Text style={styles.medalLabel}>PUAN</Text>
+              <Text style={styles.medalScore}>{totalScore}</Text>
+            </View>
+            <Text style={styles.resultTitle}>{headline}</Text>
+            <Text style={styles.resultSub}>{quiz.title} · Daha fazla quiz çözerek sıralamada yüksel.</Text>
+            <TouchableOpacity style={styles.primaryBtn} onPress={exitQuiz} activeOpacity={0.85}>
+              <Text style={styles.primaryBtnText}>Diğer Quizleri Keşfet</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     )
   }
 
   const currentQ = quiz.questions[qIndex]
+  const mm = String(Math.floor(timer / 60)).padStart(2, '0')
+  const ss = String(timer % 60).padStart(2, '0')
+  const lowTime = timer <= 5
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#090816' }}>
-      <ScrollView 
-        style={{ flex: 1 }} 
-        contentContainerStyle={{ padding: 20, paddingTop: insets.top + 12, paddingBottom: 80 }}
+    <View style={styles.screen}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={{ padding: 20, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 110 }}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <TouchableOpacity
-              style={styles.exitBtn}
-              onPress={confirmExit}
-              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              accessibilityRole="button"
-              accessibilityLabel="Quizden çık"
-              activeOpacity={0.7}
-            >
-              <Ionicons name="close" size={22} color="#ffffff" />
-            </TouchableOpacity>
-            <Text style={styles.progress}>SORU {qIndex + 1} / {quiz.questions.length}</Text>
-          </View>
-          <View style={styles.scoreContainer}>
-            <Text style={styles.scoreLabel}>SKOR</Text>
-            <Text style={styles.score}>{totalScore}</Text>
+        {/* Ust cubuk: cikis, soru sayaci, skor */}
+        <View style={styles.topBar}>
+          <TouchableOpacity
+            style={styles.circleBtn}
+            onPress={confirmExit}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            accessibilityRole="button"
+            accessibilityLabel="Quizden çık"
+            activeOpacity={0.7}
+          >
+            <Ionicons name="arrow-back" size={22} color={colors.ink} />
+          </TouchableOpacity>
+          <Text style={styles.counter}>Soru {qIndex + 1}/{total}</Text>
+          <View style={styles.scorePill}>
+            <Ionicons name="star" size={14} color={colors.mustard} />
+            <Text style={styles.scoreText}>{totalScore}</Text>
           </View>
         </View>
 
-        {/* Timer Bar */}
-        <View style={styles.timerTrack}>
-          <View style={[styles.timerFill, { width: `${(timer / 20) * 100}%`, backgroundColor: timer < 5 ? '#ef4444' : '#22d3ee' }]} />
-        </View>
-        <Text style={[styles.timerText, { color: timer < 5 ? '#ef4444' : '#a78bfa' }]}>{timer} saniye kaldı</Text>
-
-        {/* Question */}
-        <View style={styles.card}>
+        {/* Soru karti */}
+        <View style={[styles.questionCard, { backgroundColor: cat.color }]}>
+          <Ionicons name={cat.icon} size={120} color="rgba(255,255,255,0.12)" style={styles.questionBgIcon} />
           {currentQ.image_url && (
             <Image
               source={{ uri: currentQ.image_url.startsWith('http') ? currentQ.image_url : `${api.defaults.baseURL}${currentQ.image_url}` }}
@@ -240,128 +253,124 @@ export default function QuizSolveScreen({ route, navigation }) {
           <Text style={styles.questionText}>{currentQ.text}</Text>
         </View>
 
-        {/* Choices */}
+        {/* Sure */}
+        <View style={styles.timeRow}>
+          <Text style={styles.timeLabel}>Süre</Text>
+          <View style={styles.timerTrack}>
+            <View style={[styles.timerFill, { width: `${(timer / 20) * 100}%`, backgroundColor: lowTime ? colors.danger : colors.mustard }]} />
+          </View>
+          <Text style={[styles.timeValue, lowTime && { color: colors.danger }]}>{mm}:{ss}</Text>
+        </View>
+
+        {/* Siklar */}
         <View style={styles.choices}>
           {currentQ.choices.map((c, idx) => {
-            let bg = '#151130'
-            let border = '#2d256b'
-            let textColor = '#ffffff'
-            let letterBg = 'rgba(255, 255, 255, 0.05)'
-            let letterColor = '#a78bfa'
-
+            let state = 'idle'
             if (status === 'feedback') {
-              if (idx === feedback.correctChoice) {
-                bg = '#10b981'
-                border = '#34d399'
-                textColor = '#090816'
-                letterBg = 'rgba(0, 0, 0, 0.1)'
-                letterColor = '#090816'
-              } else if (idx === feedback.userChoice && !feedback.correct) {
-                bg = '#ef4444'
-                border = '#f87171'
-                textColor = '#ffffff'
-                letterBg = 'rgba(0, 0, 0, 0.1)'
-                letterColor = '#ffffff'
-              } else {
-                bg = '#0f0c24'
-                border = '#1f1b44'
-                textColor = '#64748b'
-                letterColor = '#475569'
-              }
+              if (idx === feedback.correctChoice) state = 'correct'
+              else if (idx === feedback.userChoice && !feedback.correct) state = 'wrong'
+              else state = 'dim'
             }
-
+            const look = CHOICE_LOOK[state]
             return (
               <TouchableOpacity
                 key={idx}
-                style={[styles.choiceBtn, { backgroundColor: bg, borderColor: border }]}
+                style={[styles.choice, { backgroundColor: look.bg, borderColor: look.border }]}
                 disabled={status !== 'running'}
                 onPress={() => submitAnswer(idx)}
                 activeOpacity={0.8}
               >
-                <View style={[styles.choiceIcon, { backgroundColor: letterBg }]}>
-                  <Text style={{ fontWeight: '900', color: letterColor }}>{['A', 'B', 'C', 'D'][idx]}</Text>
+                <Text style={[styles.choiceLetter, { color: look.text }]}>{['A', 'B', 'C', 'D'][idx]}</Text>
+                <Text style={[styles.choiceText, { color: look.text }]}>{c}</Text>
+                <View style={[styles.radio, { borderColor: look.radio }, state === 'correct' && { backgroundColor: colors.success, borderColor: colors.success }, state === 'wrong' && { backgroundColor: colors.danger, borderColor: colors.danger }]}>
+                  {state === 'correct' && <Ionicons name="checkmark" size={14} color={colors.onDark} />}
+                  {state === 'wrong' && <Ionicons name="close" size={14} color={colors.onDark} />}
                 </View>
-                <Text style={[styles.choiceText, { color: textColor }]}>{c}</Text>
               </TouchableOpacity>
             )
           })}
         </View>
       </ScrollView>
 
-      {/* Feedback Overlay */}
+      {/* Geri bildirim: alttan cikan serit */}
       {status === 'feedback' && (
-        <View style={styles.feedbackOverlay}>
-          <View style={[styles.feedbackCard, { backgroundColor: feedback.correct ? '#10b981' : '#ef4444' }]}>
-            <Ionicons name={feedback.correct ? "checkmark-circle" : "close-circle"} size={68} color="#fff" />
-            <Text style={styles.feedbackTitle}>{feedback.correct ? 'DOĞRU!' : 'YANLIŞ!'}</Text>
-            {feedback.correct && <Text style={styles.feedbackScore}>+{feedback.score} Puan</Text>}
-          </View>
+        <View style={[styles.toast, { bottom: insets.bottom + 20, backgroundColor: feedback.correct ? colors.success : colors.danger }]}>
+          <Ionicons name={feedback.correct ? 'checkmark-circle' : 'close-circle'} size={28} color={colors.onDark} />
+          <Text style={styles.toastTitle}>{feedback.correct ? 'Doğru!' : feedback.userChoice === -1 ? 'Süre doldu' : 'Yanlış!'}</Text>
+          {feedback.correct && <Text style={styles.toastScore}>+{feedback.score} puan</Text>}
         </View>
       )}
-
     </View>
   )
 }
 
+const CHOICE_LOOK = {
+  idle: { bg: colors.surface, border: colors.border, text: colors.ink, radio: colors.border },
+  correct: { bg: colors.successSoft, border: colors.success, text: colors.ink, radio: colors.success },
+  wrong: { bg: colors.dangerSoft, border: colors.danger, text: colors.ink, radio: colors.danger },
+  dim: { bg: colors.surface, border: colors.border, text: colors.muted, radio: colors.border },
+}
+
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#090816', padding: 20, paddingTop: 60 },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#090816' },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  exitBtn: {
-    width: 38, height: 38, borderRadius: 12, justifyContent: 'center', alignItems: 'center',
-    backgroundColor: '#110d29', borderWidth: 1, borderColor: '#2d256b'
-  },
-  progress: { fontSize: 13, fontWeight: '800', color: '#a78bfa', letterSpacing: 1 },
-  scoreContainer: { alignItems: 'flex-end', backgroundColor: '#110d29', paddingVertical: 6, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: '#2d256b' },
-  scoreLabel: { fontSize: 9, color: '#94a3b8', fontWeight: '800', letterSpacing: 0.5 },
-  score: { fontSize: 18, fontWeight: '900', color: '#fbbf24' },
+  screen: { flex: 1, backgroundColor: colors.bg },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg },
 
-  timerTrack: { height: 8, backgroundColor: '#1e1b4b', borderRadius: 4, overflow: 'hidden', marginBottom: 8 },
-  timerFill: { height: '100%', borderRadius: 4 },
-  timerText: { textAlign: 'right', fontWeight: '800', fontSize: 11, marginBottom: 20, letterSpacing: 0.5 },
+  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
+  circleBtn: {
+    width: 46, height: 46, borderRadius: 23, backgroundColor: colors.surface,
+    alignItems: 'center', justifyContent: 'center', ...shadow,
+  },
+  counter: { fontSize: 17, fontWeight: '900', color: colors.ink },
+  scorePill: {
+    flexDirection: 'row', alignItems: 'center', gap: 5, minWidth: 46, justifyContent: 'center',
+    backgroundColor: colors.surface, paddingHorizontal: 12, height: 46, borderRadius: 23, ...shadow,
+  },
+  scoreText: { fontSize: 15, fontWeight: '900', color: colors.ink },
 
-  card: { 
-    backgroundColor: '#110d29', padding: 24, borderRadius: 24, marginBottom: 24, 
-    borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.05)',
-    shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 6,
-    elevation: 5, minHeight: 160, justifyContent: 'center', alignItems: 'center' 
+  questionCard: {
+    borderRadius: radius.xl, padding: 26, minHeight: 200, justifyContent: 'center', alignItems: 'center',
+    overflow: 'hidden', ...shadow,
   },
-  questionImage: { width: '100%', height: 200, marginBottom: 16, borderRadius: 16 },
-  questionText: { fontSize: 20, fontWeight: '800', color: '#ffffff', textAlign: 'center', lineHeight: 28 },
+  questionBgIcon: { position: 'absolute', right: -14, bottom: -18 },
+  questionImage: { width: '100%', height: 180, marginBottom: 16, borderRadius: radius.md },
+  questionText: { fontSize: 22, fontWeight: '800', color: colors.onDark, textAlign: 'center', lineHeight: 30 },
 
-  choices: { gap: 10 },
-  choiceBtn: { 
-    flexDirection: 'row', alignItems: 'center', padding: 14, borderRadius: 20, 
-    borderWidth: 1.5, marginBottom: 8,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4,
-    elevation: 2 
-  },
-  choiceIcon: { width: 34, height: 34, borderRadius: 10, justifyContent: 'center', alignItems: 'center', marginRight: 16 },
-  choiceText: { fontSize: 16, fontWeight: '700', flex: 1 },
+  timeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 20, marginBottom: 22 },
+  timeLabel: { fontSize: 13, fontWeight: '800', color: colors.inkSoft },
+  timerTrack: { flex: 1, height: 10, backgroundColor: colors.surfaceAlt, borderRadius: 5, overflow: 'hidden' },
+  timerFill: { height: '100%', borderRadius: 5 },
+  timeValue: { fontSize: 14, fontWeight: '900', color: colors.ink, fontVariant: ['tabular-nums'] },
 
-  feedbackOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(9, 8, 22, 0.85)' },
-  feedbackCard: { 
-    padding: 36, borderRadius: 30, alignItems: 'center', 
-    shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.5, shadowRadius: 15, 
-    elevation: 10, width: '80%'
+  choices: { gap: 12 },
+  choice: {
+    flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingHorizontal: 18, paddingVertical: 14,
+    borderRadius: radius.md, borderWidth: 1.5,
   },
-  feedbackTitle: { fontSize: 28, fontWeight: '900', color: '#fff', marginTop: 12, letterSpacing: 1 },
-  feedbackScore: { fontSize: 20, fontWeight: '800', color: '#fbbf24', marginTop: 6 },
+  choiceLetter: { fontSize: 16, fontWeight: '900', width: 26 },
+  choiceText: { flex: 1, fontSize: 16, fontWeight: '700', textAlign: 'center', marginHorizontal: 8 },
+  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
 
-  resultCard: { alignItems: 'center', padding: 24 },
-  trophyContainer: {
-    backgroundColor: 'rgba(251, 191, 36, 0.1)', borderRadius: 50, padding: 20, marginBottom: 20,
-    borderWidth: 1.5, borderColor: '#fbbf24',
-    shadowColor: '#fbbf24', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.4, shadowRadius: 10
+  toast: {
+    position: 'absolute', left: 20, right: 20, flexDirection: 'row', alignItems: 'center', gap: 10,
+    paddingHorizontal: 18, paddingVertical: 16, borderRadius: radius.lg, ...shadow,
   },
-  resultTitle: { fontSize: 28, fontWeight: '900', color: '#ffffff', letterSpacing: 1 },
-  resultSub: { fontSize: 13, color: '#94a3b8', fontWeight: '600', marginTop: 8 },
-  resultScore: { fontSize: 52, fontWeight: '900', color: '#d946ef', marginVertical: 16 },
-  btn: { 
-    backgroundColor: '#8b5cf6', paddingHorizontal: 36, paddingVertical: 16, borderRadius: 18,
-    shadowColor: '#8b5cf6', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.4, shadowRadius: 8,
-    borderWidth: 1.5, borderColor: '#a78bfa', marginTop: 12
+  toastTitle: { fontSize: 18, fontWeight: '900', color: colors.onDark, flex: 1 },
+  toastScore: { fontSize: 16, fontWeight: '900', color: colors.onDark },
+
+  resultCard: { flex: 1, marginHorizontal: 20, justifyContent: 'center' },
+  resultBanner: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingHorizontal: 22, paddingTop: 18, paddingBottom: 34 },
+  resultBannerText: { fontSize: 16, fontWeight: '900', color: colors.onDark },
+  resultBody: {
+    backgroundColor: colors.surface, borderRadius: radius.xl, marginTop: -20, padding: 24, alignItems: 'center', ...shadow,
   },
-  btnText: { color: '#ffffff', fontSize: 15, fontWeight: '800', letterSpacing: 0.5 }
+  medal: { width: 150, borderRadius: radius.lg, paddingVertical: 20, alignItems: 'center', marginBottom: 22 },
+  medalLabel: { fontSize: 12, fontWeight: '900', color: 'rgba(255,255,255,0.85)', letterSpacing: 1.2, marginTop: 8 },
+  medalScore: { fontSize: 44, fontWeight: '900', color: colors.onDark, letterSpacing: -1 },
+  resultTitle: { fontSize: 26, fontWeight: '900', color: colors.ink, textAlign: 'center', letterSpacing: -0.5, lineHeight: 32 },
+  resultSub: { fontSize: 14, fontWeight: '600', color: colors.muted, textAlign: 'center', marginTop: 10, lineHeight: 20 },
+  primaryBtn: {
+    alignSelf: 'stretch', backgroundColor: colors.ink, borderRadius: radius.pill, paddingVertical: 17,
+    alignItems: 'center', marginTop: 24,
+  },
+  primaryBtnText: { color: colors.onDark, fontSize: 16, fontWeight: '800' },
 })

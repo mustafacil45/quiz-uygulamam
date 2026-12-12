@@ -1,10 +1,12 @@
 import React, { useEffect, useState, useCallback } from 'react'
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Dimensions, ActivityIndicator, Alert, SafeAreaView } from 'react-native'
+import { View, Text, StyleSheet, FlatList, ActivityIndicator } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect } from '@react-navigation/native';
 import api from '../api/client'
 import QuizCard from '../components/QuizCard'
+import startQuiz from '../utils/startQuiz'
+import { colors, type, TAB_BAR_SPACE } from '../theme'
 
-const { width } = Dimensions.get('window')
 
 export default function QuizzesScreen({ navigation }) {
     const [quizzes, setQuizzes] = useState([])
@@ -15,7 +17,7 @@ export default function QuizzesScreen({ navigation }) {
         try {
             setLoading(true)
             const [allRes, solvedRes] = await Promise.all([
-                api.get('/api/quiz', { params: { scope: 'global' } }),
+                api.get('/api/quiz/', { params: { scope: 'global' } }),
                 api.get('/api/users/me/quizzes')
             ])
 
@@ -35,56 +37,36 @@ export default function QuizzesScreen({ navigation }) {
         }, [])
     );
 
-    const onStart = (quiz) => {
-        const alreadySolved = solvedIds.has(quiz.id)
-        // If already solved
-        if (alreadySolved) {
-            // If quiz is not retakeable, inform user
-            if (!quiz.is_retakeable) {
-                Alert.alert('Tekrar Çözüm Yok', 'Bu quiz tekrar çözülemez.')
-                return
-            }
-
-            // Quiz is retakeable: show message based on scoring mode
-            const scoring = quiz.scoring_mode || 'first_score'
-            const msg = scoring === 'best_score'
-                ? 'Bu quiz tekrar çözülebilir. Yeni denemelerinizde en yüksek puanınız güncellenecektir. Tekrar çözmek istiyor musunuz?'
-                : 'Bu quiz tekrar çözülebilir ancak ilk tamamladığınız puan korunacaktır. Tekrar çözmek istiyor musunuz?'
-
-            Alert.alert(
-                'Tekrar Çöz ⚡',
-                msg,
-                [
-                    { text: 'İptal', style: 'cancel' },
-                    { text: 'Tekrar Çöz', onPress: () => navigation.navigate('QuizSolve', { quizId: quiz.id, isRetake: true }) }
-                ]
-            )
-            return
-        }
-
-        // Not solved yet: start normal attempt
-        navigation.navigate('QuizSolve', { quizId: quiz.id, isRetake: false })
-    }
-
-    const renderItem = ({ item }) => {
-        const isSolved = solvedIds.has(item.id)
-        return (
-            <View style={{ opacity: isSolved ? 0.65 : 1, width: '100%', marginBottom: 12 }}>
-                <QuizCard quiz={item} onStart={onStart} fullWidth={true} isSolved={isSolved} />
-            </View>
-        )
-    }
+    const renderItem = ({ item, index }) => (
+        <QuizCard
+            quiz={item}
+            index={index}
+            isSolved={solvedIds.has(item.id)}
+            onStart={(quiz) => startQuiz(navigation, quiz, solvedIds.has(quiz.id))}
+        />
+    )
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={styles.container} edges={['top']}>
             {loading ? (
-                <ActivityIndicator size="large" color="#8b5cf6" style={{ marginTop: 50 }} />
+                <ActivityIndicator size="large" color={colors.coral} style={{ marginTop: 50 }} />
             ) : (
                 <FlatList
                     data={quizzes}
                     keyExtractor={(i) => `${i.id}`}
                     renderItem={renderItem}
-                    contentContainerStyle={{ padding: 12, paddingBottom: 100 }}
+                    ItemSeparatorComponent={() => <View style={{ height: 14 }} />}
+                    ListHeaderComponent={
+                        <View style={styles.header}>
+                            <Text style={styles.title}>Quizler</Text>
+                            <Text style={styles.subtitle}>
+                                {quizzes.length} quiz · {solvedIds.size ? `${quizzes.filter(q => solvedIds.has(q.id)).length} tanesini çözdün` : 'hadi ilkini çöz'}
+                            </Text>
+                        </View>
+                    }
+                    ListEmptyComponent={<Text style={styles.empty}>Henüz yayınlanmış bir quiz yok.</Text>}
+                    contentContainerStyle={{ padding: 20, paddingBottom: TAB_BAR_SPACE }}
+                    showsVerticalScrollIndicator={false}
                 />
             )}
         </SafeAreaView>
@@ -92,5 +74,9 @@ export default function QuizzesScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#090816' }
+    container: { flex: 1, backgroundColor: colors.bg },
+    header: { marginBottom: 18 },
+    title: { ...type.display },
+    subtitle: { ...type.body, marginTop: 4 },
+    empty: { ...type.body, textAlign: 'center', marginTop: 40 },
 })

@@ -54,8 +54,8 @@ export default function SettingsScreen({ navigation }) {
         <Text style={styles.sectionTitle}>QUIZ DENEYİMİ</Text>
         <View style={styles.group}>
           <View style={styles.row}>
-            <View style={[styles.iconWrap, { backgroundColor: 'rgba(139, 92, 246, 0.15)' }]}>
-              <Ionicons name="phone-portrait-outline" size={20} color="#a78bfa" />
+            <View style={[styles.iconWrap, { backgroundColor: 'rgba(228, 87, 46, 0.15)' }]}>
+              <Ionicons name="phone-portrait-outline" size={20} color="#E4572E" />
             </View>
             <View style={styles.rowText}>
               <Text style={styles.rowTitle}>Titreşim</Text>
@@ -64,9 +64,9 @@ export default function SettingsScreen({ navigation }) {
             <Switch
               value={settings.haptics}
               onValueChange={toggleHaptics}
-              trackColor={{ false: '#2d256b', true: '#8b5cf6' }}
-              thumbColor={Platform.OS === 'android' ? (settings.haptics ? '#e9d5ff' : '#94a3b8') : undefined}
-              ios_backgroundColor="#2d256b"
+              trackColor={{ false: '#E6DED1', true: '#E4572E' }}
+              thumbColor={Platform.OS === 'android' ? (settings.haptics ? '#1C1C1E' : '#57524A') : undefined}
+              ios_backgroundColor="#E6DED1"
             />
           </View>
         </View>
@@ -74,8 +74,8 @@ export default function SettingsScreen({ navigation }) {
         <Text style={styles.sectionTitle}>HAKKINDA</Text>
         <View style={styles.group}>
           <View style={styles.row}>
-            <View style={[styles.iconWrap, { backgroundColor: 'rgba(6, 182, 212, 0.15)' }]}>
-              <Ionicons name="information-circle-outline" size={20} color="#22d3ee" />
+            <View style={[styles.iconWrap, { backgroundColor: 'rgba(61, 90, 128, 0.15)' }]}>
+              <Ionicons name="information-circle-outline" size={20} color="#3D5A80" />
             </View>
             <View style={styles.rowText}>
               <Text style={styles.rowTitle}>Sürüm</Text>
@@ -84,8 +84,8 @@ export default function SettingsScreen({ navigation }) {
           </View>
           <View style={styles.divider} />
           <View style={styles.row}>
-            <View style={[styles.iconWrap, { backgroundColor: 'rgba(6, 182, 212, 0.15)' }]}>
-              <Ionicons name="cloud-outline" size={20} color="#22d3ee" />
+            <View style={[styles.iconWrap, { backgroundColor: 'rgba(61, 90, 128, 0.15)' }]}>
+              <Ionicons name="cloud-outline" size={20} color="#3D5A80" />
             </View>
             <View style={styles.rowText}>
               <Text style={styles.rowTitle}>Sunucu</Text>
@@ -96,7 +96,7 @@ export default function SettingsScreen({ navigation }) {
 
         <Text style={styles.sectionTitle}>TEHLİKELİ BÖLGE</Text>
         <TouchableOpacity style={[styles.dangerButton, deleting && styles.disabled]} onPress={confirmDelete} disabled={deleting} activeOpacity={0.85}>
-          <Ionicons name="trash-outline" size={20} color="#fca5a5" />
+          <Ionicons name="trash-outline" size={20} color="#D64545" />
           <Text style={styles.dangerText}>{deleting ? 'Siliniyor…' : 'Hesabımı Sil'}</Text>
         </TouchableOpacity>
         <Text style={styles.dangerHint}>Hesabın kapatılır, bilgilerin silinir; skorların anonim olarak kalır.</Text>
@@ -106,36 +106,36 @@ export default function SettingsScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#090816' },
+  safe: { flex: 1, backgroundColor: '#F5F0E8' },
   scroll: { padding: 20, paddingBottom: 40 },
-  sectionTitle: { fontSize: 11, fontWeight: '800', color: '#64748b', marginBottom: 12, marginLeft: 6, letterSpacing: 1.5, marginTop: 8 },
+  sectionTitle: { fontSize: 11, fontWeight: '800', color: '#9A928A', marginBottom: 12, marginLeft: 6, letterSpacing: 1.5, marginTop: 8 },
   group: {
-    backgroundColor: '#110d29',
+    backgroundColor: '#FFFFFF',
     borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    borderColor: 'rgba(28, 28, 30, 0.05)',
     marginBottom: 24,
     overflow: 'hidden',
   },
   row: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 14 },
-  divider: { height: 1, backgroundColor: 'rgba(255, 255, 255, 0.05)', marginLeft: 66 },
+  divider: { height: 1, backgroundColor: 'rgba(28, 28, 30, 0.05)', marginLeft: 66 },
   iconWrap: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   rowText: { flex: 1 },
-  rowTitle: { color: '#ffffff', fontSize: 16, fontWeight: '700' },
-  rowHint: { color: '#94a3b8', fontSize: 12, marginTop: 2, fontWeight: '500' },
-  rowValue: { color: '#94a3b8', fontSize: 13, fontWeight: '600', maxWidth: '50%' },
+  rowTitle: { color: '#1C1C1E', fontSize: 16, fontWeight: '700' },
+  rowHint: { color: '#57524A', fontSize: 12, marginTop: 2, fontWeight: '500' },
+  rowValue: { color: '#57524A', fontSize: 13, fontWeight: '600', maxWidth: '50%' },
   dangerButton: {
     flexDirection: 'row',
-    backgroundColor: '#3b1820',
+    backgroundColor: '#FBE4DF',
     padding: 16,
     borderRadius: 20,
     justifyContent: 'center',
     alignItems: 'center',
     gap: 10,
     borderWidth: 1.5,
-    borderColor: '#ef4444',
+    borderColor: '#D64545',
   },
-  dangerText: { color: '#fca5a5', fontSize: 16, fontWeight: '800' },
-  dangerHint: { color: '#64748b', fontSize: 12, textAlign: 'center', marginTop: 10, fontWeight: '500' },
+  dangerText: { color: '#D64545', fontSize: 16, fontWeight: '800' },
+  dangerHint: { color: '#9A928A', fontSize: 12, textAlign: 'center', marginTop: 10, fontWeight: '500' },
   disabled: { opacity: 0.6 },
 })
