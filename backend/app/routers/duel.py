@@ -462,10 +462,11 @@ async def _resume(user: models.User):
 async def duel_ws(websocket: WebSocket):
     async with AsyncSessionLocal() as db:
         user = await user_from_token(websocket.query_params.get("token"), db)
+    # Once kabul et: kabulden once kapatmak HTTP 403 olur, uygulama 4401'i hic gormez
+    await websocket.accept()
     if not user:
         await websocket.close(code=4401)
         return
-    await websocket.accept()
     old = hub.sockets.get(user.id)
     hub.sockets[user.id] = websocket
     if old is not None:
