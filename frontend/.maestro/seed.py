@@ -54,13 +54,16 @@ def questions(items, shuffle):
 
 
 random.seed(1)
+# Ilk kayit olan (id 1) admin sayilir; genel quizleri yalnizca admin olusturabilir
+req("/api/auth/register", {"username": "Yonetici", "email": "admin@ornek.com", "password": "Test1234"})
+admin = req("/api/auth/token", {"username": "Yonetici", "password": "Test1234"}, form=True)["access_token"]
 req("/api/auth/register", {"username": "Tester", "email": "tester@ornek.com", "password": "Test1234"})
 tok = req("/api/auth/token", {"username": "Tester", "password": "Test1234"}, form=True)["access_token"]
 req("/api/quiz/", {"title": "Genel Kültür", "description": 'Her konudan biraz: ne kadar çok şey biliyorsun?', "is_featured": True,
-                   "is_retakeable": True, "questions": questions(GENEL_KULTUR, True)}, tok)
+                   "is_retakeable": True, "questions": questions(GENEL_KULTUR, True)}, admin)
 # Bilim Mini'de siklar karistirilmaz: 03_quiz_coz "H2O" dogru, "Mars" yanlis bekler
 req("/api/quiz/", {"title": "Bilim Mini", "description": "Kısa test",
-                   "is_retakeable": True, "questions": questions(BILIM_MINI, False)}, tok)
+                   "is_retakeable": True, "questions": questions(BILIM_MINI, False)}, admin)
 # Baska birinin odasi: Tester'in katildigi (onaylanmis) ve henuz istek atmadigi iki oda
 req("/api/auth/register", {"username": "EvSahibi", "email": "host@ornek.com", "password": "Test1234"})
 host = req("/api/auth/token", {"username": "EvSahibi", "password": "Test1234"}, form=True)["access_token"]

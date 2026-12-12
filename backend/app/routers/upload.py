@@ -1,4 +1,6 @@
-from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
+from app.core.security import get_current_user
+from app import models
 import shutil
 import os
 import uuid
@@ -16,7 +18,8 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 ALLOWED_IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".heic"}
 
 @router.post("/")
-async def upload_file(file: UploadFile = File(...)):
+async def upload_file(file: UploadFile = File(...), current_user: models.User = Depends(get_current_user)):
+    # Giris yapmadan kimse sunucuya dosya yukleyemez
     # Soru görselleri ve profil fotoğrafları için kullanılır; yalnızca görsel kabul edilir
     file_ext = os.path.splitext(file.filename or "")[1].lower()
     is_image_type = (file.content_type or "").startswith("image/")

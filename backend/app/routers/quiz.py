@@ -4,7 +4,7 @@ from app.database import get_db
 from app import schemas, models
 from sqlalchemy import insert, select, delete, func
 import json
-from app.core.security import get_current_user
+from app.core.security import get_current_user, is_admin_user
 from typing import Dict, Any
 
 router = APIRouter()
@@ -29,32 +29,16 @@ async def create_quiz(payload: schemas.QuizCreate, db: AsyncSession = Depends(ge
         print('WARNING: create_quiz: missing questions')
         raise HTTPException(status_code=422, detail='questions are required')
 
-    if payload.room_id:
-        # Check permissions
-        # 1. Is Host?
-        res = await db.execute(select(models.Room).where(models.Room.id == payload.room_id))
-        room = res.scalar_one_or_none()
-        if not room:
-             raise HTTPException(status_code=404, detail='Room not found')
-             
-        can_create = False
-        if room.host_id == current_user.id:
-            can_create = True
-        else:
-            # 2. Has permission?
-            res_ur = await db.execute(select(models.UserRoom).where((models.UserRoom.room_id == payload.room_id) & (models.UserRoom.user_id == current_user.id)))
-            ur = res_ur.scalar_one_or_none()
-            if ur and ur.can_create_quiz:
-                can_create = True
-                
-        if not can_create:
-            raise HTTPException(status_code=403, detail='You do not have permission to create quizzes in this room')
+    # Genel (odasiz) quizleri ve one cikarmayi yalnizca admin yapabilir;
+    # digerleri sadece yetkili olduklari odalara quiz ekleyebilir
+    await _check_quiz_target(payload.room_id, current_user, db)
+    admin = is_admin_user(current_user)
     quiz = models.Quiz(
         title=payload.title, 
         description=payload.description, 
         author_id=current_user.id, 
         room_id=payload.room_id,
-        is_featured=payload.is_featured,
+        is_featured=payload.is_featured if admin else False,
         is_retakeable=payload.is_retakeable,
         scoring_mode=payload.scoring_mode
     )
@@ -328,9 +312,32 @@ async def submit_answer_step(quiz_id: int, payload: schemas.AnswerSubmit, db: As
     }
 
 
+async def _check_quiz_target(room_id, current_user, db) -> None:
+    """Quizin konacagi yer icin yetki: odasiz (genel) quiz yalnizca admin;
+    oda quizi icin odanin sahibi veya odada quiz yetkisi olan."""
+    if is_admin_user(current_user):
+        if room_id:
+            res = await db.execute(select(models.Room).where(models.Room.id == room_id))
+            if not res.scalar_one_or_none():
+                raise HTTPException(status_code=404, detail='Room not found')
+        return
+    if not room_id:
+        raise HTTPException(status_code=403, detail='Only admins can create global quizzes')
+    res = await db.execute(select(models.Room).where(models.Room.id == room_id))
+    room = res.scalar_one_or_none()
+    if not room:
+        raise HTTPException(status_code=404, detail='Room not found')
+    if room.host_id == current_user.id:
+        return
+    res_ur = await db.execute(select(models.UserRoom).where((models.UserRoom.room_id == room_id) & (models.UserRoom.user_id == current_user.id)))
+    ur = res_ur.scalar_one_or_none()
+    if ur and ur.can_create_quiz:
+        return
+    raise HTTPException(status_code=403, detail='You do not have permission to create quizzes in this room')
+
+
 async def _can_manage_quiz(quiz, current_user, db) -> bool:
     """Quizi duzenleme/silme yetkisi: admin, quizin yazari, odanin sahibi veya odada quiz yetkisi olan."""
-    from app.core.security import is_admin_user
     if is_admin_user(current_user):
         return True
     if getattr(quiz, 'author_id', None) == current_user.id:
@@ -374,11 +381,16 @@ async def update_quiz(quiz_id: int, payload: schemas.QuizCreate, db: AsyncSessio
     # degistirip sonuclarini silebiliyordu
     if not await _can_manage_quiz(quiz, current_user, db):
         raise HTTPException(status_code=403, detail="You do not have permission to edit this quiz")
+    # Quiz baska bir yere (genel alana veya baska odaya) tasinamaz, yetki yoksa
+    if payload.room_id != quiz.room_id:
+        await _check_quiz_target(payload.room_id, current_user, db)
+    admin = is_admin_user(current_user)
 
     quiz.title = payload.title
     quiz.description = payload.description
     quiz.room_id = payload.room_id
-    quiz.is_featured = payload.is_featured
+    if admin:
+        quiz.is_featured = payload.is_featured
     # Persist retake and scoring settings if provided
     try:
         quiz.is_retakeable = payload.is_retakeable
