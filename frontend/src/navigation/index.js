@@ -4,7 +4,8 @@ import LoginScreen from '../screens/LoginScreen'
 import RegisterScreen from '../screens/RegisterScreen'
 import QuizSolveScreen from '../screens/QuizSolveScreen'
 import RoomDetailScreen from '../screens/RoomDetailScreen'
-import DuelScreen from '../screens/DuelScreen'
+import DuelHomeScreen from '../screens/DuelHomeScreen'
+import DuelGameScreen from '../screens/DuelGameScreen'
 import QuizCreatorScreen from '../screens/QuizCreatorScreen'
 import LeaderboardScreen from '../screens/LeaderboardScreen'
 import WelcomeScreen from '../screens/WelcomeScreen'
@@ -45,7 +46,9 @@ export default function RootStack() {
         options={({ route }) => ({ title: route.params?.room?.name || 'Arena' })} 
       />
       <Stack.Screen name="QuizCreator" component={QuizCreatorScreen} options={{ title: 'Quiz Oluştur' }} />
-      <Stack.Screen name="Duel" component={DuelScreen} options={{ title: 'Düello' }} />
+      <Stack.Screen name="DuelHome" component={DuelHomeScreen} options={{ title: 'Düello' }} />
+      {/* Kendi ust cubugu var; oyun sirasinda geri cikis onay ister (hukmen yenilgi) */}
+      <Stack.Screen name="DuelGame" component={DuelGameScreen} options={{ headerShown: false }} />
 
 
       <Stack.Screen name="Leaderboard" component={LeaderboardScreen} options={{ headerShown: false }} />

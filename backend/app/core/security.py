@@ -67,6 +67,25 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession
     return user
 
 
+async def user_from_token(token: Optional[str], db: AsyncSession) -> Optional[models.User]:
+    """Token'dan aktif kullaniciyi bulur (WebSocket gibi Depends kullanilamayan yerler icin).
+    Gecersiz/suresi dolmus/refresh token'da None doner."""
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+    except JWTError:
+        return None
+    username = payload.get("sub")
+    if not username or payload.get("type") == "refresh":
+        return None
+    res = await db.execute(select(models.User).where(models.User.username == username))
+    user = res.scalar_one_or_none()
+    if user is None or user.is_active is False:
+        return None
+    return user
+
+
 def is_admin_user(user: models.User) -> bool:
     if ADMIN_USERNAME:
         return user.username == ADMIN_USERNAME

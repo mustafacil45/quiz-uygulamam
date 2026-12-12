@@ -1,0 +1,21 @@
+# Canli duello, rastgele eslesme: run.sh'in actigi bot (Rakip) kuyrukta bekler.
+# Oyun ortasinda cikis onay ister; cikinca hukmen yenilgi sayilir ve lobiye donulur.
+appId: host.exp.Exponent
+---
+- tapOn: ".*Rakip Bul.*"
+- extendedWaitUntil:
+    visible: ".*Soru 1/.*"
+    timeout: 20000
+- takeScreenshot: out/10_rakip_soru
+- tapOn: "Düellodan çık"
+- extendedWaitUntil:
+    visible: ".*hükmen kaybedersin.*"
+    timeout: 5000
+- tapOn: "Çık"
+- extendedWaitUntil:
+    visible: ".*Kodla Katıl.*"
+    timeout: 10000
+- tapOn: "Geri"
+- assertVisible:
+    text: "Ana Sayfa"
+    selected: true

@@ -77,6 +77,24 @@ class Duel(Base):
     started_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
+class DuelMatch(Base):
+    """Biten canli duellolar (oyun sirasindaki durum bellekte tutulur, bkz. routers/duel.py)."""
+    __tablename__ = "duel_matches"
+    id = Column(Integer, primary_key=True, index=True)
+    quiz_id = Column(Integer, ForeignKey("quizzes.id", ondelete="SET NULL"), nullable=True)
+    mode = Column(String(16), nullable=False)  # invite | random
+    player1_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    player2_id = Column(Integer, ForeignKey("users.id"), index=True, nullable=False)
+    player1_score = Column(Integer, default=0)
+    player2_score = Column(Integer, default=0)
+    player1_correct = Column(Integer, default=0)
+    player2_correct = Column(Integer, default=0)
+    question_count = Column(Integer, default=0)
+    winner_id = Column(Integer, nullable=True)  # None: berabere
+    end_reason = Column(String(16), default="normal")  # normal | forfeit
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
 class Result(Base):
     __tablename__ = "results"
     id = Column(Integer, primary_key=True, index=True)

@@ -18,6 +18,7 @@ export default function RoomDetailScreen({ route, navigation }) {
   const isFocused = useIsFocused()
   const [solvedIds, setSolvedIds] = useState(new Set())
   const [myStatus, setMyStatus] = useState('loading')
+  const [openDuels, setOpenDuels] = useState([]) // odadaki bekleyen duello davetleri
 
   const joinRoom = useCallback(async () => {
     if (!currentRoom?.id) return
@@ -63,6 +64,13 @@ export default function RoomDetailScreen({ route, navigation }) {
       setSolvedIds(ids)
 
       setParticipants(partsRes.data)
+
+      try {
+        const duelRes = await api.get('/api/duel/open', { params: { room_id: currentRoom.id } })
+        setOpenDuels(duelRes.data)
+      } catch (e) {
+        setOpenDuels([]) // uye degilse 403: liste bos
+      }
 
       const myId = meRes.data.id
       setAmHost(myId === r?.host_id)
@@ -354,6 +362,30 @@ export default function RoomDetailScreen({ route, navigation }) {
               </View>
             )}
 
+            {openDuels.length > 0 && (
+              <View style={[styles.sectionBox, { borderColor: '#3D5A80', marginTop: 16 }]}>
+                <Text style={[styles.sub, { color: '#3D5A80' }]}>⚔️ Açık Düellolar ({openDuels.length})</Text>
+                {openDuels.map((d) => (
+                  <View key={d.code} style={styles.reqItem}>
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.reqName}>{d.mine ? 'Senin davetin' : d.host}</Text>
+                      <Text style={{ color: '#57524A', fontSize: 12, fontWeight: '600' }}>{d.quiz_title}</Text>
+                    </View>
+                    {!d.mine && (
+                      <TouchableOpacity
+                        onPress={() => navigation.navigate('DuelGame', { mode: 'join', code: d.code })}
+                        style={[styles.actionBtn, { backgroundColor: '#3D5A80' }]}
+                        activeOpacity={0.7}
+                        accessibilityLabel={`${d.host} düellosuna katıl`}
+                      >
+                        <Text style={{ color: '#FFFFFF', fontWeight: '800', fontSize: 11 }}>Katıl</Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
+                ))}
+              </View>
+            )}
+
             <Text style={[styles.sub, { marginTop: 24, paddingLeft: 4 }]}>📝 Bu Arenadaki Quizler</Text>
           </>
         }
@@ -381,6 +413,14 @@ export default function RoomDetailScreen({ route, navigation }) {
                     <Text style={[styles.quizBtnText, { color: '#D64545' }]}>SİL</Text>
                   </TouchableOpacity>
                 )}
+                <TouchableOpacity
+                  onPress={() => navigation.navigate('DuelGame', { mode: 'invite', quizId: item.id, quizTitle: item.title })}
+                  style={[styles.quizBtn, { backgroundColor: '#3D5A80', marginRight: 8 }]}
+                  activeOpacity={0.8}
+                  accessibilityLabel={`${item.title} ile düello`}
+                >
+                  <Text style={styles.quizBtnText}>DÜELLO</Text>
+                </TouchableOpacity>
                 <TouchableOpacity 
                   onPress={() => checkAndStart(item)} 
                   disabled={blocked}

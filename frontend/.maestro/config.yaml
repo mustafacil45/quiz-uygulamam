@@ -1,6 +1,7 @@
 # Akislar bu sirayla calisir; biri patlarsa gerisi calismaz (hepsi girisli oturuma dayanir)
 flows:
   - "0*.yaml"
+  - "1*.yaml"
 executionOrder:
   continueOnFailure: false
   flowsOrder:
@@ -12,3 +13,5 @@ executionOrder:
     - 06_anasayfa
     - 07_oda
     - 08_katilinan_oda
+    - 09_duello_kod
+    - 10_duello_rakip_bul

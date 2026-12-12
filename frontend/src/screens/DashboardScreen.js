@@ -105,6 +105,17 @@ export default function DashboardScreen({ navigation }) {
                     <StatChip icon="people" color={colors.blue} value={stats?.joined_rooms || 0} label="Oda" onPress={() => navigation.navigate('MyRooms')} />
                 </View>
 
+                {/* Canli duello */}
+                <TouchableOpacity style={styles.duelCard} activeOpacity={0.85} onPress={() => navigation.navigate('DuelHome')}
+                    accessibilityRole="button" accessibilityLabel="Canlı Düello">
+                    <View style={styles.duelIcon}><Ionicons name="flash" size={24} color={colors.ink} /></View>
+                    <View style={{ flex: 1 }}>
+                        <Text style={styles.duelTitle}>Canlı Düello</Text>
+                        <Text style={styles.duelSub}>Rakibinle aynı soruları aynı anda çöz</Text>
+                    </View>
+                    <Ionicons name="arrow-forward" size={20} color={colors.onDark} />
+                </TouchableOpacity>
+
                 {/* Kategoriler */}
                 <View style={styles.sectionHead}>
                     <Text style={styles.sectionTitle}>Kategoriler</Text>
@@ -189,6 +200,13 @@ const styles = StyleSheet.create({
     scorePillText: { fontSize: 16, fontWeight: '900', color: colors.ink },
     headline: { ...type.display, marginTop: 14, marginBottom: 20, lineHeight: 38 },
 
+    duelCard: {
+        flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.ink,
+        borderRadius: radius.xl, padding: 16, marginTop: 16, ...shadow,
+    },
+    duelIcon: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.mustard, alignItems: 'center', justifyContent: 'center' },
+    duelTitle: { fontSize: 17, fontWeight: '900', color: colors.onDark },
+    duelSub: { fontSize: 13, fontWeight: '600', color: 'rgba(255,255,255,0.75)', marginTop: 2 },
     hero: { borderRadius: radius.xl, padding: 22, overflow: 'hidden', ...shadow },
     heroIcon: { position: 'absolute', right: -20, bottom: -24 },
     heroEyebrow: { fontSize: 12, fontWeight: '900', color: 'rgba(255,255,255,0.8)', letterSpacing: 1.2 },

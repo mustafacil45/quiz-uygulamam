@@ -58,13 +58,6 @@ export const fetchQuestionsForQuiz = async (quizId) => {
   return res.data
 }
 
-export const createDuel = async (payload) => {
-  const url = '/api/duel/create'
-  console.log('[API REQ] POST', url, payload)
-  const res = await wrap(api.post(url, payload), { method: 'POST', url })
-  return res.data
-}
-
 export const fetchLeaderboard = async () => {
   const url = '/api/leaderboard/'
   console.log('[API REQ] GET', url)
@@ -72,4 +65,4 @@ export const fetchLeaderboard = async () => {
   return res.data
 }
 
-export default { createRoom, fetchRooms, getQuiz, createQuiz, fetchQuestionsForQuiz, createDuel, fetchLeaderboard }
+export default { createRoom, fetchRooms, getQuiz, createQuiz, fetchQuestionsForQuiz, fetchLeaderboard }

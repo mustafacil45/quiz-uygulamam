@@ -19,6 +19,7 @@ export MAESTRO_CLI_NO_ANALYTICS=1
 cleanup() {
   pkill -f "uvicorn app.main:app --port $API_PORT" 2>/dev/null || true
   pkill -f "expo start --port $METRO_PORT" 2>/dev/null || true
+  pkill -f "duel_bot.py http://127.0.0.1:$API_PORT" 2>/dev/null || true
   rm -rf "$TMP"
 }
 trap cleanup EXIT
@@ -28,6 +29,7 @@ echo "> Test API'si basliyor (port $API_PORT)"
   cd "$ROOT/backend"
   DATABASE_URL="sqlite+aiosqlite:///$TMP/test.db" REDIS_URL="redis://127.0.0.1:1/0" \
     SECRET_KEY=maestro-test REFRESH_TOKEN_EXPIRE_DAYS=90 \
+    DUEL_QUESTION_TIME=10 DUEL_REVEAL_TIME=2 DUEL_COUNTDOWN=2 \
     exec venv/bin/uvicorn app.main:app --port "$API_PORT"
 ) >"$TMP/api.log" 2>&1 &
 for _ in $(seq 1 60); do
@@ -46,5 +48,13 @@ until curl -s "http://127.0.0.1:$METRO_PORT/status" | grep -q running; do sleep 
 # Ilk acilista zaman asimi olmasin diye paketi onceden derle
 curl -s -o /dev/null "http://127.0.0.1:$METRO_PORT/node_modules/expo/AppEntry.bundle?platform=ios&dev=true"
 
+echo "> Duello botlari"
+bot() { "$ROOT/backend/venv/bin/python" -I "$ROOT/frontend/.maestro/duel_bot.py" "http://127.0.0.1:$API_PORT" "$@"; }
+bot EvSahibi invite "Bilim Mini" "$TMP/duel_code" >"$TMP/bot1.log" 2>&1 &
+bot Rakip queue >"$TMP/bot2.log" 2>&1 &
+for _ in $(seq 1 30); do [ -s "$TMP/duel_code" ] && break; sleep 0.5; done
+
 echo "> Testler"
-maestro test -e "APP_URL=exp://127.0.0.1:$METRO_PORT" "$ROOT/frontend/.maestro" "$@"
+maestro test -e "APP_URL=exp://127.0.0.1:$METRO_PORT" -e "DUEL_CODE=$(cat "$TMP/duel_code")" \
+  "$ROOT/frontend/.maestro" "$@" || { echo "--- bot loglari"; cat "$TMP"/bot*.log; exit 1; }
+echo "--- bot loglari"; cat "$TMP"/bot*.log

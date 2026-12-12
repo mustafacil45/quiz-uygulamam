@@ -94,6 +94,7 @@ export default function ProfileScreen({ navigation }) {
         <MenuItem icon="ribbon" color={colors.mustard} label="Sonuçlarım" onPress={() => navigation.navigate('MyResults')} />
         <MenuItem icon="people" color={colors.blue} label="Odalarım" onPress={() => navigation.navigate('MyRooms')} />
         <MenuItem icon="podium" color={colors.green} label="Sıralama" onPress={() => navigation.navigate('Leaderboard')} />
+        <MenuItem icon="flash" color={colors.coral} label="Düello" onPress={() => navigation.navigate('DuelHome')} />
 
         <Text style={styles.sectionTitle}>Hesap</Text>
         <MenuItem icon="person" color={colors.coral} label="Profili Düzenle" onPress={() => navigation.navigate('EditProfile', { user })} />
