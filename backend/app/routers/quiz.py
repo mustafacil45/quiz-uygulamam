@@ -102,8 +102,8 @@ async def get_all_results(db: AsyncSession = Depends(get_db)):
 
 @router.get("/", response_model=list[schemas.QuizOut])
 async def list_quizzes(
-    skip: int = 0, 
-    limit: int = 20, 
+    skip: int = 0,
+    limit: int = 100,  # uygulama limit gondermiyor; 20'de haftalik quizler listeden dusuyordu
     featured: bool = False, 
     scope: str = None, # 'global' or None
     room_id: int = None,
