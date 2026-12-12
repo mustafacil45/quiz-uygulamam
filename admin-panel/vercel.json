@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://trendquiz-api.onrender.com/api/:path*"
+      "destination": "https://187-126-3-117.sslip.io/api/:path*"
     }
   ]
 }
