@@ -5,9 +5,11 @@ import api from '../api/client'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { loadSettings } from '../utils/settings'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 export default function QuizSolveScreen({ route, navigation }) {
   const { quizId, isRetake } = route.params || {}
+  const insets = useSafeAreaInsets()
   const [quiz, setQuiz] = useState(null)
   const hapticsRef = useRef(true) // Uygulama Ayarları > Titreşim
   useEffect(() => { loadSettings().then((s) => { hapticsRef.current = s.haptics }) }, [])
@@ -22,32 +24,70 @@ export default function QuizSolveScreen({ route, navigation }) {
   const [feedback, setFeedback] = useState(null) // { correct: bool, score: int, correctChoice: int }
 
   const timerRef = useRef(null)
+  const nextQuestionRef = useRef(null) // geri bildirimden sonraki soruya gecis zamanlayicisi
   const startTime = useRef(0)
+  // Zamanlayicilar eski render'in degerlerini gorur; guncel degerleri ref'ten oku.
+  // (Onceden sure dolunca cevap bir onceki soru icin gonderiliyordu.)
+  const quizRef = useRef(null)
+  const qIndexRef = useRef(0)
+  const submittingRef = useRef(false)
+  const mountedRef = useRef(true)
+
+  const stopTimers = () => {
+    clearInterval(timerRef.current)
+    clearTimeout(nextQuestionRef.current)
+    timerRef.current = null
+    nextQuestionRef.current = null
+  }
 
   useEffect(() => {
+    mountedRef.current = true
     loadQuiz()
-    return () => clearInterval(timerRef.current)
+    // Ekrandan cikinca (Cik butonu ya da kaydirarak geri) sayac arka planda calismaya devam etmesin
+    return () => {
+      mountedRef.current = false
+      stopTimers()
+    }
   }, [quizId])
+
+  const exitQuiz = () => {
+    stopTimers()
+    if (navigation.canGoBack()) navigation.goBack()
+    else navigation.reset({ index: 0, routes: [{ name: 'Main' }] })
+  }
+
+  const confirmExit = () => {
+    if (status === 'finished') return exitQuiz()
+    Alert.alert('Quizden çık', 'Quizi yarıda bırakmak istediğine emin misin?', [
+      { text: 'Vazgeç', style: 'cancel' },
+      { text: 'Çık', style: 'destructive', onPress: exitQuiz },
+    ])
+  }
 
   const loadQuiz = async () => {
     try {
       const data = await services.getQuiz(quizId)
+      if (!mountedRef.current) return
+      quizRef.current = data
       setQuiz(data)
       setStatus('ready')
       setLoading(false)
     } catch (e) {
+      if (!mountedRef.current) return
       Alert.alert('Hata', 'Quiz yüklenemedi')
-      navigation.goBack()
+      exitQuiz()
     }
   }
 
   const startQuestion = () => {
+    if (!mountedRef.current) return
+    submittingRef.current = false
     setStatus('running')
     setTimer(20)
     startTime.current = Date.now()
     setFeedback(null)
 
-    if (timerRef.current) clearInterval(timerRef.current)
+    stopTimers()
 
     timerRef.current = setInterval(() => {
       setTimer(prev => {
@@ -72,9 +112,13 @@ export default function QuizSolveScreen({ route, navigation }) {
   }
 
   const submitAnswer = async (choiceIdx) => {
+    if (submittingRef.current || !mountedRef.current) return
+    submittingRef.current = true
     clearInterval(timerRef.current)
     const timeSpent = (Date.now() - startTime.current) / 1000
-    const currentQ = quiz.questions[qIndex]
+    const currentQuiz = quizRef.current
+    const index = qIndexRef.current
+    const currentQ = currentQuiz.questions[index]
 
     try {
       const res = await api.post(`/api/quiz/${quizId}/submit-answer`, {
@@ -84,6 +128,7 @@ export default function QuizSolveScreen({ route, navigation }) {
       })
 
       const data = res.data
+      if (!mountedRef.current) return
       if (hapticsRef.current) {
         Haptics.notificationAsync(
           data.correct ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error
@@ -102,9 +147,11 @@ export default function QuizSolveScreen({ route, navigation }) {
       })
       setStatus('feedback')
 
-      setTimeout(() => {
-        if (qIndex + 1 < quiz.questions.length) {
-          setQIndex(i => i + 1)
+      nextQuestionRef.current = setTimeout(() => {
+        if (!mountedRef.current) return
+        if (index + 1 < currentQuiz.questions.length) {
+          qIndexRef.current = index + 1
+          setQIndex(index + 1)
           startQuestion()
         } else {
           setStatus('finished')
@@ -113,7 +160,9 @@ export default function QuizSolveScreen({ route, navigation }) {
 
     } catch (e) {
       console.warn(e)
-      Alert.alert('Error', 'Submission failed')
+      if (!mountedRef.current) return
+      submittingRef.current = false
+      Alert.alert('Hata', 'Cevap gönderilemedi. İnternet bağlantını kontrol et.')
     }
   }
 
@@ -135,7 +184,7 @@ export default function QuizSolveScreen({ route, navigation }) {
           <Text style={styles.resultTitle}>QUIZ BİTTİ! 🎉</Text>
           <Text style={styles.resultSub}>Kazanılan Toplam Skor</Text>
           <Text style={styles.resultScore}>{totalScore} Puan</Text>
-          <TouchableOpacity style={styles.btn} onPress={() => navigation.goBack()} activeOpacity={0.85}>
+          <TouchableOpacity style={styles.btn} onPress={exitQuiz} activeOpacity={0.85}>
             <Text style={styles.btnText}>Ana Sayfaya Dön</Text>
           </TouchableOpacity>
         </View>
@@ -149,12 +198,24 @@ export default function QuizSolveScreen({ route, navigation }) {
     <View style={{ flex: 1, backgroundColor: '#090816' }}>
       <ScrollView 
         style={{ flex: 1 }} 
-        contentContainerStyle={{ padding: 20, paddingTop: 60, paddingBottom: 80 }}
+        contentContainerStyle={{ padding: 20, paddingTop: insets.top + 12, paddingBottom: 80 }}
         showsVerticalScrollIndicator={false}
       >
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.progress}>SORU {qIndex + 1} / {quiz.questions.length}</Text>
+          <View style={styles.headerLeft}>
+            <TouchableOpacity
+              style={styles.exitBtn}
+              onPress={confirmExit}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityRole="button"
+              accessibilityLabel="Quizden çık"
+              activeOpacity={0.7}
+            >
+              <Ionicons name="close" size={22} color="#ffffff" />
+            </TouchableOpacity>
+            <Text style={styles.progress}>SORU {qIndex + 1} / {quiz.questions.length}</Text>
+          </View>
           <View style={styles.scoreContainer}>
             <Text style={styles.scoreLabel}>SKOR</Text>
             <Text style={styles.score}>{totalScore}</Text>
@@ -246,6 +307,11 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#090816', padding: 20, paddingTop: 60 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#090816' },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  exitBtn: {
+    width: 38, height: 38, borderRadius: 12, justifyContent: 'center', alignItems: 'center',
+    backgroundColor: '#110d29', borderWidth: 1, borderColor: '#2d256b'
+  },
   progress: { fontSize: 13, fontWeight: '800', color: '#a78bfa', letterSpacing: 1 },
   scoreContainer: { alignItems: 'flex-end', backgroundColor: '#110d29', paddingVertical: 6, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: '#2d256b' },
   scoreLabel: { fontSize: 9, color: '#94a3b8', fontWeight: '800', letterSpacing: 0.5 },

@@ -38,7 +38,8 @@ export default function RootStack() {
       <Stack.Screen name="Main" component={TabNavigator} options={{ headerShown: false }} />
 
       {/* Screens that should cover tabs */}
-      <Stack.Screen name="QuizSolve" component={QuizSolveScreen} options={{ title: 'Quiz Çöz' }} />
+      {/* Kendi ust cubugu ve "Cik" butonu var (QuizSolveScreen); swipe ile geri de calisir */}
+      <Stack.Screen name="QuizSolve" component={QuizSolveScreen} options={{ headerShown: false }} />
       <Stack.Screen 
         name="RoomDetail" 
         component={RoomDetailScreen} 

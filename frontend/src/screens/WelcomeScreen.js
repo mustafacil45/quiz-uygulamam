@@ -1,7 +1,55 @@
-import React from 'react'
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
+import React, { useEffect, useState } from 'react'
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import api from '../api/client'
+
+// Acilista sunucunun cevabini en fazla bu kadar bekle; gec kalirsa (internet yok/yavas)
+// kayitli oturumla yine iceri al, istekler baglanti gelince calisir.
+const SESSION_CHECK_TIMEOUT_MS = 6000
 
 export default function WelcomeScreen({ navigation }) {
+    // Daha once giris yapildiysa (refresh token 90 gun gecerli) giris ekranini atla
+    const [checking, setChecking] = useState(true)
+
+    useEffect(() => {
+        let active = true
+        const goMain = () => { if (active) navigation.reset({ index: 0, routes: [{ name: 'Main' }] }) }
+
+        ;(async () => {
+            try {
+                const [access, refresh] = await Promise.all([
+                    AsyncStorage.getItem('access_token'),
+                    AsyncStorage.getItem('refresh_token'),
+                ])
+                if (!access && !refresh) return
+
+                // Access token'in suresi dolduysa client.js'teki interceptor refresh token ile yeniler.
+                const verified = api.get('/api/users/me').then(() => 'ok')
+                const timedOut = new Promise((resolve) => setTimeout(() => resolve('timeout'), SESSION_CHECK_TIMEOUT_MS))
+                const result = await Promise.race([verified, timedOut])
+                if (result === 'ok' || result === 'timeout') goMain()
+            } catch (e) {
+                // Sunucu cevap verdi ve oturumu reddetti (401: refresh token da gecersiz) → giris ekrani.
+                // Cevap hic gelmediyse (agsiz) kayitli oturumla iceri al.
+                if (!e?.response && (await AsyncStorage.getItem('access_token'))) goMain()
+            } finally {
+                if (active) setChecking(false)
+            }
+        })()
+
+        return () => { active = false }
+    }, [])
+
+    if (checking) {
+        return (
+            <View style={styles.container}>
+                <View style={styles.glow} />
+                <Text style={styles.title}>TrendQuiz ⚡</Text>
+                <ActivityIndicator size="large" color="#8b5cf6" style={{ marginTop: 24 }} />
+            </View>
+        )
+    }
+
     return (
         <View style={styles.container}>
             <View style={styles.glow} />
