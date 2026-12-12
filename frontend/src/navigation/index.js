@@ -27,7 +27,7 @@ export default function RootStack() {
         headerTintColor: '#ffffff',
         headerTitleStyle: { fontWeight: '800' },
         headerShadowVisible: false,
-        headerBackTitleVisible: false,
+        headerBackButtonDisplayMode: 'minimal', // v7: eski headerBackTitleVisible: false
       }}
     >
       <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />

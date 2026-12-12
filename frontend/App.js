@@ -6,7 +6,8 @@ import RootStack from './src/navigation'
 export default function App() {
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
+      {/* navigationInChildEnabled: v6'daki gibi ic ice navigator'daki ekrana adla gitmeye izin ver */}
+      <NavigationContainer navigationInChildEnabled>
         <RootStack />
       </NavigationContainer>
     </SafeAreaProvider>
