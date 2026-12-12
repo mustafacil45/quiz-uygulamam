@@ -22,6 +22,7 @@ frontend/.maestro/run.sh
 | 05_profil | Profil menusundeki her satir, Sertifika ve tum geri tuslari |
 | 06_anasayfa | Simdi Oyna, istatistikler, Siralama, Oda Kur, Tumu |
 | 07_oda | Oda kurma penceresi (iptal + kurma) ve oda detayi |
+| 08_katilinan_oda | Baskasinin odasi: katilinan odadan ve katilma istegi ekranindan geri |
 
 Tek bir akisi calistirmak icin (API ve Metro acikken):
 `maestro test -e APP_URL=exp://127.0.0.1:8099 frontend/.maestro/03_quiz_coz.yaml`

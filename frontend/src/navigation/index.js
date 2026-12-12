@@ -15,6 +15,7 @@ import CertificateScreen from '../screens/CertificateScreen'
 import EditProfileScreen from '../screens/EditProfileScreen'
 import ChangePasswordScreen from '../screens/ChangePasswordScreen'
 import SettingsScreen from '../screens/SettingsScreen'
+import AppHeader from '../components/AppHeader'
 
 const Stack = createNativeStackNavigator()
 
@@ -23,13 +24,9 @@ export default function RootStack() {
     <Stack.Navigator 
       initialRouteName="Welcome"
       screenOptions={{
-        headerStyle: { backgroundColor: '#F5F0E8' },
-        headerTintColor: '#1C1C1E',
-        headerTitleStyle: { fontWeight: '800', color: '#1C1C1E' },
+        // Ust cubuk JS ile ciziliyor (bkz. AppHeader): native geri tusu bazi cihazlarda calismadi
+        header: (props) => <AppHeader {...props} />,
         contentStyle: { backgroundColor: '#F5F0E8' },
-        headerShadowVisible: false,
-        headerBackButtonDisplayMode: 'minimal', // v7: eski headerBackTitleVisible: false
-        headerBackTitle: 'Geri', // gorunmez ama VoiceOver ve testler 'Main' yerine bunu okur
       }}
     >
       <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />

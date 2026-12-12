@@ -1,4 +1,5 @@
-# Testlerin bekledigi veri: Tester kullanicisi, 10 soruluk "Genel Kültür" ve 2 soruluk "Bilim Mini".
+# Testlerin bekledigi veri: Tester kullanicisi, 10 soruluk "Genel Kültür", 2 soruluk "Bilim Mini"
+# ve EvSahibi'nin iki odasi (Tester birine katilmis).
 # run.sh bos bir SQLite veritabanina karsi calistirir; canli sunucuya asla baglanmaz.
 import json, random, sys, urllib.parse, urllib.request
 
@@ -60,4 +61,12 @@ req("/api/quiz/", {"title": "Genel Kültür", "description": 'Her konudan biraz:
 # Bilim Mini'de siklar karistirilmaz: 03_quiz_coz "H2O" dogru, "Mars" yanlis bekler
 req("/api/quiz/", {"title": "Bilim Mini", "description": "Kısa test",
                    "is_retakeable": True, "questions": questions(BILIM_MINI, False)}, tok)
+# Baska birinin odasi: Tester'in katildigi (onaylanmis) ve henuz istek atmadigi iki oda
+req("/api/auth/register", {"username": "EvSahibi", "email": "host@ornek.com", "password": "Test1234"})
+host = req("/api/auth/token", {"username": "EvSahibi", "password": "Test1234"}, form=True)["access_token"]
+tester_id = req("/api/users/me", tok=tok)["id"]
+joined = req("/api/rooms/", {"name": "Bilgi Arenasi"}, host)
+req("/api/rooms/", {"name": "Bekleyen Arena"}, host)
+req("/api/rooms/%d/join" % joined["id"], {}, tok)
+req("/api/rooms/%d/requests" % joined["id"], {"user_id": tester_id, "action": "approve"}, host)
 print("seed tamam")

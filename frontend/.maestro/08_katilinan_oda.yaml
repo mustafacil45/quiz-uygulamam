@@ -1,0 +1,26 @@
+# Baskasinin odasi: katilinan odadan ve katilma istegi ekranindan geri donus
+appId: host.exp.Exponent
+---
+- tapOn: "Odalar"
+- tapOn: ".*Bilgi Arenasi.*"
+- extendedWaitUntil:
+    visible: ".*Arena Kodu.*"
+    timeout: 10000
+- takeScreenshot: out/08_katilinan_oda
+- tapOn: "Geri"
+- assertVisible:
+    text: "Odalar"
+    selected: true
+- tapOn: ".*Bekleyen Arena.*"
+- extendedWaitUntil:
+    visible: ".*KATILMA İSTEĞİ.*"
+    timeout: 10000
+- tapOn: "Geri"
+- assertVisible:
+    text: "Odalar"
+    selected: true
+- tapOn: ".*Bekleyen Arena.*"
+- tapOn: ".*Vazgeç ve Geri Dön.*"
+- assertVisible:
+    text: "Odalar"
+    selected: true
