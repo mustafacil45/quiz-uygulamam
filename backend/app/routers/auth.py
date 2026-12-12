@@ -82,7 +82,7 @@ async def refresh(payload: dict, db: AsyncSession = Depends(get_db)):
     try:
         data = security.jwt.decode(token, security.SECRET_KEY, algorithms=[security.ALGORITHM])
         username: str = data.get("sub")
-        if username is None:
+        if username is None or data.get("type") != "refresh":
             raise HTTPException(status_code=401, detail="Invalid token")
     except Exception:
         raise HTTPException(status_code=401, detail="Invalid token")

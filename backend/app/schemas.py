@@ -5,6 +5,8 @@ from pydantic import BaseModel, ConfigDict, EmailStr
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    # Eksikti: response_model bu alani cevaptan siliyordu, uygulama oturumu yenileyemiyordu
+    refresh_token: Optional[str] = None
 
 
 class TokenData(BaseModel):

@@ -55,7 +55,7 @@ services:
       REDIS_URL: redis://redis:6379/0
       SECRET_KEY: ${SECRET_KEY:?SECRET_KEY .env icinde tanimli olmali}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
-      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-90}
       ADMIN_USER_ID: ${ADMIN_USER_ID:-1}
       # Admin panel ayni alan adindan (/admin) yayinlanir; mobil uygulama Origin gondermez.
       ALLOWED_ORIGINS: https://${DOMAIN:?DOMAIN .env icinde tanimli olmali}
