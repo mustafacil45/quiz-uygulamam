@@ -1,0 +1,28 @@
+# Oda kurma penceresi: iptal, sonra gercekten oda kur ve detayina gir
+appId: host.exp.Exponent
+---
+- tapOn: "Odalar"
+- tapOn: "\\+"
+- assertVisible: ".*Yeni Arena Kur.*"
+- tapOn: ".*İPTAL ET.*"
+- assertNotVisible: ".*Yeni Arena Kur.*"
+- tapOn: "\\+"
+- tapOn: "Arena Adı"
+- inputText: "Maestro Odasi"
+- tapOn: "Açıklama"
+- inputText: "Test odasi"
+- pressKey: Enter
+- tapOn: ".*ARENAYI KUR.*"
+- extendedWaitUntil:
+    visible: ".*Maestro Odasi.*"
+    timeout: 10000
+- takeScreenshot: out/07_odalar
+- tapOn: ".*Maestro Odasi.*"
+- extendedWaitUntil:
+    visible: ".*Arena Kodu.*"
+    timeout: 10000
+- takeScreenshot: out/07_oda_detay
+- tapOn: "Geri"
+- assertVisible:
+    text: "Odalar"
+    selected: true

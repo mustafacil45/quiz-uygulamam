@@ -4,6 +4,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView, Alert, Sha
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import ViewShot from 'react-native-view-shot';
 import Avatar from '../components/Avatar';
+import { parseServerDate } from '../utils/date'
 
 export default function CertificateScreen({ route, navigation }) {
     const { result, user } = route.params;
@@ -72,7 +73,7 @@ export default function CertificateScreen({ route, navigation }) {
                     </View>
 
                     <View style={styles.footer}>
-                        <Text style={styles.date}>{new Date(result.created_at).toLocaleDateString()}</Text>
+                        <Text style={styles.date}>{parseServerDate(result.created_at).toLocaleDateString()}</Text>
                         <MaterialCommunityIcons name="seal" size={40} color={color} style={{ opacity: 0.8 }} />
                     </View>
                 </View>

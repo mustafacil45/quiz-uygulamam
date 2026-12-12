@@ -182,7 +182,7 @@ export default function RoomsScreen({ navigation }) {
 
       <Modal visible={showCreate} animationType='slide' transparent>
         <View style={styles.modalWrap}>
-          <View style={styles.modal}>
+          <View style={styles.modal} accessibilityViewIsModal>
             <Text style={styles.modalTitle}>Yeni Arena Kur 🚀</Text>
             <TextInput 
               placeholder='Arena Adı' 

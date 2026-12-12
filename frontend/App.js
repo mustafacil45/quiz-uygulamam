@@ -1,8 +1,11 @@
 import React from 'react'
-import { StatusBar } from 'react-native'
+import { StatusBar, LogBox } from 'react-native'
 import { NavigationContainer } from '@react-navigation/native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import RootStack from './src/navigation'
+
+// Maestro testlerinde gelistirici hata seritleri alt menunun ustunu kapatmasin
+if (process.env.EXPO_PUBLIC_E2E === '1') LogBox.ignoreAllLogs(true)
 
 export default function App() {
   return (

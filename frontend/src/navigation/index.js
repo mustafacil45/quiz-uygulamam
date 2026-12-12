@@ -29,6 +29,7 @@ export default function RootStack() {
         contentStyle: { backgroundColor: '#F5F0E8' },
         headerShadowVisible: false,
         headerBackButtonDisplayMode: 'minimal', // v7: eski headerBackTitleVisible: false
+        headerBackTitle: 'Geri', // gorunmez ama VoiceOver ve testler 'Main' yerine bunu okur
       }}
     >
       <Stack.Screen name="Welcome" component={WelcomeScreen} options={{ headerShown: false }} />

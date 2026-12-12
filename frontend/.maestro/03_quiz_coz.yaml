@@ -1,0 +1,32 @@
+# Kisa quizi bastan sona cozer, sonuc ekranindan geri doner
+appId: host.exp.Exponent
+---
+- tapOn: "Quizler"
+- scrollUntilVisible:
+    element: ".*Bilim Mini.*"
+- tapOn: ".*Bilim Mini.*"
+- runFlow:
+    when:
+      visible: "Tekrar Çöz"
+    commands:
+      - tapOn:
+          text: "Tekrar Çöz"
+          index: 1
+- extendedWaitUntil:
+    visible: ".*Soru 1/2.*"
+    timeout: 15000
+- tapOn: ".*H2O.*"
+- assertVisible: ".*Doğru!.*"
+- extendedWaitUntil:
+    visible: ".*Soru 2/2.*"
+    timeout: 10000
+- tapOn: ".*Mars.*"
+- assertVisible: ".*Yanlış!.*"
+- extendedWaitUntil:
+    visible: ".*Doğru Cevap 1/2.*"
+    timeout: 15000
+- takeScreenshot: out/03_sonuc
+- tapOn: ".*Diğer Quizleri Keşfet.*"
+- assertVisible:
+    text: "Quizler"
+    selected: true

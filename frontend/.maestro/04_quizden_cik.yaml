@@ -1,0 +1,23 @@
+# Quiz ortasinda geri tusu: once vazgec, sonra gercekten cik
+appId: host.exp.Exponent
+---
+- tapOn: "Quizler"
+- tapOn: ".*Genel Kültür.*"
+- runFlow:
+    when:
+      visible: "Tekrar Çöz"
+    commands:
+      - tapOn:
+          text: "Tekrar Çöz"
+          index: 1
+- extendedWaitUntil:
+    visible: ".*Soru 1/10.*"
+    timeout: 15000
+- tapOn: "Quizden çık"
+- tapOn: "Vazgeç"
+- assertVisible: ".*Soru 1/10.*"
+- tapOn: "Quizden çık"
+- tapOn: "Çık"
+- assertVisible:
+    text: "Quizler"
+    selected: true

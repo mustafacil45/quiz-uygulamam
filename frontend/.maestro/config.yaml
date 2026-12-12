@@ -1,0 +1,13 @@
+# Akislar bu sirayla calisir; biri patlarsa gerisi calismaz (hepsi girisli oturuma dayanir)
+flows:
+  - "0*.yaml"
+executionOrder:
+  continueOnFailure: false
+  flowsOrder:
+    - 01_giris
+    - 02_sekmeler
+    - 03_quiz_coz
+    - 04_quizden_cik
+    - 05_profil
+    - 06_anasayfa
+    - 07_oda

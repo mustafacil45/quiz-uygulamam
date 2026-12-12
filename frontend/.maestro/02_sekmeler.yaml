@@ -1,0 +1,11 @@
+# Alttaki yuzen menunun dort sekmesi
+appId: host.exp.Exponent
+---
+- tapOn: "Quizler"
+- assertVisible: ".*Genel Kültür.*"
+- tapOn: "Odalar"
+- assertVisible: ".*Oda ara \\(isim veya kod\\).*"
+- tapOn: "Profil"
+- assertVisible: ".*Aktivite.*"
+- tapOn: "Ana Sayfa"
+- assertVisible: ".*Quize hazır mısın\\?.*"

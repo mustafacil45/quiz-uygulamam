@@ -1,0 +1,40 @@
+# Giris akisi: acik oturum varsa once cikis yapar, sonra test kullanicisiyla girer
+appId: host.exp.Exponent
+---
+- stopApp
+- openLink: ${APP_URL}
+- extendedWaitUntil:
+    visible: "(Giriş Yap|Quize hazır mısın\\?)"
+    timeout: 90000
+- runFlow:
+    when:
+      visible: ".*Quize hazır mısın\\?.*"
+    commands:
+      - tapOn: "Profil"
+      - scrollUntilVisible:
+          element: ".*Oturumu Kapat.*"
+      - tapOn: ".*Oturumu Kapat.*"
+      - extendedWaitUntil:
+          visible: "Kayıt Ol"
+          timeout: 10000
+- tapOn: "Giriş Yap"
+- tapOn: "Kullanıcı Adı"
+- inputText: "Tester"
+- tapOn: "Şifre"
+- inputText: "Test1234"
+- hideKeyboard
+- tapOn:
+    text: "Giriş Yap"
+    index: 1
+# iOS'un "Parola kaydedilsin mi?" sorusu
+- extendedWaitUntil:
+    visible: "(Sonra|Not Now)"
+    timeout: 8000
+    optional: true
+- tapOn:
+    text: "(Sonra|Not Now)"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*Quize hazır mısın\\?.*"
+    timeout: 20000
+- takeScreenshot: out/01_anasayfa

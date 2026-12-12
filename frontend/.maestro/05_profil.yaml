@@ -1,0 +1,35 @@
+# Profil menusundeki her satiri acar ve geri doner
+appId: host.exp.Exponent
+---
+- tapOn: "Profil"
+- tapOn: ".*Sonuçlarım.*"
+- assertVisible: ".*Bilim Mini.*"
+- takeScreenshot: out/05_sonuclarim
+- tapOn: ".*Bilim Mini.*"
+- assertVisible: ".*Sertifikayı Paylaş.*"
+- takeScreenshot: out/05_sertifika
+- tapOn: ".*Kapat.*"
+- assertVisible: ".*Bilim Mini.*"
+- tapOn: "Geri"
+- assertVisible: ".*Aktivite.*"
+- tapOn: ".*Odalarım.*"
+- assertVisible: "Odalarım"
+- tapOn: "Geri"
+- tapOn: ".*Sıralama.*"
+- assertVisible: ".*Genel sıralamada.*"
+- tapOn: "Geri"
+- assertVisible: ".*Aktivite.*"
+- tapOn: ".*Profili Düzenle.*"
+- assertVisible: "Profili Düzenle"
+- tapOn: "Geri"
+- scrollUntilVisible:
+    element: ".*Uygulama Ayarları.*"
+- tapOn: ".*Şifre Değiştir.*"
+- assertVisible: "Şifre Değiştir"
+- tapOn: "Geri"
+- tapOn: ".*Uygulama Ayarları.*"
+- assertVisible: "Uygulama Ayarları"
+- tapOn: "Geri"
+- assertVisible:
+    text: "Profil"
+    selected: true

@@ -1,0 +1,34 @@
+# Ana sayfadaki kisayollar: puan, istatistikler, Simdi Oyna, Siralama, Oda Kur, Tumu
+appId: host.exp.Exponent
+---
+- tapOn: "Ana Sayfa"
+- assertVisible: ".*Quize hazır mısın\\?.*"
+- takeScreenshot: out/06_anasayfa
+- tapOn: ".*Şimdi Oyna.*"
+- extendedWaitUntil:
+    visible: ".*Soru 1/.*"
+    timeout: 15000
+- tapOn: "Quizden çık"
+- tapOn: "Çık"
+- assertVisible: ".*Quize hazır mısın\\?.*"
+- tapOn: ".*Çözülen.*"
+- assertVisible: "Sonuçlarım"
+- tapOn: "Geri"
+- scrollUntilVisible:
+    element: ".*Liderlik tablosu.*"
+- tapOn: ".*Liderlik tablosu.*"
+- assertVisible: ".*Genel sıralamada.*"
+- takeScreenshot: out/06_siralama
+- tapOn: "Geri"
+- tapOn: ".*Arkadaşlarınla yarış.*"
+- assertVisible:
+    text: "Odalar"
+    selected: true
+- tapOn: "Ana Sayfa"
+- scrollUntilVisible:
+    element: ".*Tümü.*"
+    direction: UP
+- tapOn: ".*Tümü.*"
+- assertVisible:
+    text: "Quizler"
+    selected: true

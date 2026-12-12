@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity } from 'react-native'
 import api from '../api/client'
 import { Ionicons } from '@expo/vector-icons'
+import { parseServerDate } from '../utils/date'
 
 export default function MyResultsScreen({ navigation }) {
     const [results, setResults] = useState([])
@@ -64,7 +65,7 @@ export default function MyResultsScreen({ navigation }) {
                         </Text>
                     )}
                     <Text style={styles.date}>
-                      {new Date(item.created_at).toLocaleDateString()} {new Date(item.created_at).toLocaleTimeString().slice(0, 5)}
+                      {parseServerDate(item.created_at).toLocaleDateString()} {parseServerDate(item.created_at).toLocaleTimeString().slice(0, 5)}
                     </Text>
                 </View>
                 <View style={styles.scoreContainer}>
