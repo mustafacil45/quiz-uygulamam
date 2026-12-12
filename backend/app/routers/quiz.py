@@ -217,11 +217,22 @@ async def submit_answer_step(quiz_id: int, payload: schemas.AnswerSubmit, db: As
     existing_completed = len(existing_answers) >= q_count if q_count > 0 else False
     previous_score = int(result.score or 0)
 
-    # If quiz is NOT retakeable and user already has any answers (i.e. attempted), block updates
-    # Allow the quiz author to retake/modify their own quiz regardless of the flag
+    # Tekrar cozulemeyen quiz: tek deneme hakki var. Deneme bitene kadar cevaplar birikir;
+    # bittikten sonra yeni cevap kabul edilmez. (Onceden ilk cevaptan sonra her istek 403
+    # donuyordu: kullanicilar ikinci soruda takiliyordu.) Quiz yazari kendi quizini tekrar cozebilir.
     is_author = getattr(quiz, 'author_id', None) == current_user.id
-    if not quiz.is_retakeable and existing_answers and not is_author:
-        raise HTTPException(status_code=403, detail='This quiz is not retakeable')
+    if not quiz.is_retakeable and not is_author:
+        if existing_completed:
+            raise HTTPException(status_code=403, detail='This quiz is not retakeable')
+        previous = existing_answers.get(str(payload.question_id))
+        if previous is not None:
+            # Ayni soruya ikinci kez puan verilmez; kayitli cevabi aynen dondur
+            return {
+                "correct": bool(previous.get("correct")),
+                "score": 0,
+                "total_score": previous_score,
+                "correct_choice": correct_answer
+            }
 
     # 3. Calculate this step's score
     is_correct = (user_answer == correct_answer)
@@ -233,7 +244,12 @@ async def submit_answer_step(quiz_id: int, payload: schemas.AnswerSubmit, db: As
         step_score = int(80 + (remaining / time_limit) * 20)
 
     # Prepare tentative answers map for this in-progress attempt
-    tentative_answers = dict(existing_answers) if quiz.is_retakeable else {}
+    if quiz.is_retakeable:
+        tentative_answers = dict(existing_answers)
+    elif existing_completed:
+        tentative_answers = {}  # yalnizca yazar buraya gelir: yeni deneme sifirdan baslar
+    else:
+        tentative_answers = dict(existing_answers)  # devam eden tek deneme: cevaplar birikir
     tentative_answers[str(payload.question_id)] = {
         "correct": bool(is_correct),
         "score": step_score,
@@ -295,8 +311,7 @@ async def submit_answer_step(quiz_id: int, payload: schemas.AnswerSubmit, db: As
                 result.answers = json.dumps(tentative_answers)
                 result.score = tentative_total
     else:
-        # Not retakeable and no existing answers (we'd have returned earlier if answers existed)
-        # Accept the submission (first and only attempt)
+        # Tekrar cozulemeyen quiz: devam eden denemenin cevaplari birikir, puan toplamdir
         result.answers = json.dumps(tentative_answers)
         result.score = tentative_total
 
