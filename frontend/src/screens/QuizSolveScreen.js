@@ -199,7 +199,11 @@ export default function QuizSolveScreen({ route, navigation }) {
               <Text style={styles.medalScore}>{totalScore}</Text>
             </View>
             <Text style={styles.resultTitle}>{headline}</Text>
-            <Text style={styles.resultSub}>{quiz.title} · Daha fazla quiz çözerek sıralamada yüksel.</Text>
+            <Text style={styles.resultSub}>
+              {isRetake
+                ? `${quiz.title} · Tekrar çözümdü: sıralamadaki puanın değişmedi.`
+                : `${quiz.title} · Daha fazla quiz çözerek sıralamada yüksel.`}
+            </Text>
             <TouchableOpacity style={styles.primaryBtn} onPress={exitQuiz} activeOpacity={0.85}>
               <Text style={styles.primaryBtnText}>Diğer Quizleri Keşfet</Text>
             </TouchableOpacity>

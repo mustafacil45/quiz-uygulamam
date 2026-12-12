@@ -39,8 +39,9 @@ async def create_quiz(payload: schemas.QuizCreate, db: AsyncSession = Depends(ge
         author_id=current_user.id, 
         room_id=payload.room_id,
         is_featured=payload.is_featured if admin else False,
-        is_retakeable=payload.is_retakeable,
-        scoring_mode=payload.scoring_mode
+        # Genel (admin) quizleri herkes tekrar cozebilir ama siralama puani ilk denemede kalir
+        is_retakeable=True if not payload.room_id else payload.is_retakeable,
+        scoring_mode='first_score' if not payload.room_id else payload.scoring_mode
     )
     db.add(quiz)
     await db.flush()
@@ -393,8 +394,8 @@ async def update_quiz(quiz_id: int, payload: schemas.QuizCreate, db: AsyncSessio
         quiz.is_featured = payload.is_featured
     # Persist retake and scoring settings if provided
     try:
-        quiz.is_retakeable = payload.is_retakeable
-        quiz.scoring_mode = payload.scoring_mode
+        quiz.is_retakeable = True if not payload.room_id else payload.is_retakeable
+        quiz.scoring_mode = 'first_score' if not payload.room_id else payload.scoring_mode
     except Exception:
         # payload may be an orm object or missing attrs; ignore silently
         pass
