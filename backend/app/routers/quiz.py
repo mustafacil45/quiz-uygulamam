@@ -328,6 +328,25 @@ async def submit_answer_step(quiz_id: int, payload: schemas.AnswerSubmit, db: As
     }
 
 
+async def _can_manage_quiz(quiz, current_user, db) -> bool:
+    """Quizi duzenleme/silme yetkisi: admin, quizin yazari, odanin sahibi veya odada quiz yetkisi olan."""
+    from app.core.security import is_admin_user
+    if is_admin_user(current_user):
+        return True
+    if getattr(quiz, 'author_id', None) == current_user.id:
+        return True
+    if quiz.room_id:
+        res_room = await db.execute(select(models.Room).where(models.Room.id == quiz.room_id))
+        room = res_room.scalar_one_or_none()
+        if room and room.host_id == current_user.id:
+            return True
+        res_ur = await db.execute(select(models.UserRoom).where((models.UserRoom.room_id == quiz.room_id) & (models.UserRoom.user_id == current_user.id)))
+        ur = res_ur.scalar_one_or_none()
+        if ur and ur.can_create_quiz:
+            return True
+    return False
+
+
 @router.delete("/{quiz_id}", status_code=204)
 async def delete_quiz(quiz_id: int, db: AsyncSession = Depends(get_db), current_user: models.User = Depends(get_current_user)):
     res = await db.execute(select(models.Quiz).where(models.Quiz.id == quiz_id))
@@ -335,22 +354,7 @@ async def delete_quiz(quiz_id: int, db: AsyncSession = Depends(get_db), current_
     if not quiz:
         raise HTTPException(status_code=404, detail="Quiz not found")
 
-    can_delete = False
-    from app.core.security import is_admin_user
-    if is_admin_user(current_user):
-        can_delete = True
-    elif getattr(quiz, 'author_id', None) == current_user.id:
-        can_delete = True
-    elif quiz.room_id:
-        res_room = await db.execute(select(models.Room).where(models.Room.id == quiz.room_id))
-        room = res_room.scalar_one_or_none()
-        if room and room.host_id == current_user.id:
-            can_delete = True
-        else:
-            res_ur = await db.execute(select(models.UserRoom).where((models.UserRoom.room_id == quiz.room_id) & (models.UserRoom.user_id == current_user.id)))
-            ur = res_ur.scalar_one_or_none()
-            if ur and ur.can_create_quiz:
-                can_delete = True
+    can_delete = await _can_manage_quiz(quiz, current_user, db)
 
     if not can_delete:
         raise HTTPException(status_code=403, detail="You do not have permission to delete this quiz")
@@ -366,6 +370,10 @@ async def update_quiz(quiz_id: int, payload: schemas.QuizCreate, db: AsyncSessio
     quiz = res.scalar_one_or_none()
     if not quiz:
         raise HTTPException(status_code=404, detail="Quiz not found")
+    # Eskiden yetki kontrolu yoktu: herhangi bir kullanici baskasinin quizini
+    # degistirip sonuclarini silebiliyordu
+    if not await _can_manage_quiz(quiz, current_user, db):
+        raise HTTPException(status_code=403, detail="You do not have permission to edit this quiz")
 
     quiz.title = payload.title
     quiz.description = payload.description

@@ -241,7 +241,7 @@ export default function QuizSolveScreen({ route, navigation }) {
         </View>
 
         {/* Soru karti */}
-        <View style={[styles.questionCard, { backgroundColor: cat.color }]}>
+        <View style={[styles.questionCard, currentQ.image_url ? styles.questionCardWithImage : null, { backgroundColor: cat.color }]}>
           <Ionicons name={cat.icon} size={120} color="rgba(255,255,255,0.12)" style={styles.questionBgIcon} />
           {currentQ.image_url && (
             <Image
@@ -332,7 +332,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden', ...shadow,
   },
   questionBgIcon: { position: 'absolute', right: -14, bottom: -18 },
-  questionImage: { width: '100%', height: 180, marginBottom: 16, borderRadius: radius.md },
+  // Gorselli sorularda kart ici bosluk azalir, gorsel buyur (tweet/haber fotograflari okunabilsin)
+  questionCardWithImage: { padding: 14, paddingBottom: 20 },
+  questionImage: { width: '100%', height: 280, marginBottom: 16, borderRadius: radius.md, backgroundColor: 'rgba(0,0,0,0.18)' },
   questionText: { fontSize: 22, fontWeight: '800', color: colors.onDark, textAlign: 'center', lineHeight: 30 },
 
   timeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 20, marginBottom: 22 },
