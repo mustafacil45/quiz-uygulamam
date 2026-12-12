@@ -68,10 +68,10 @@ services:
     volumes:
       - uploads:/data/uploads
     # Once migration, sonra sunucu. Tek worker: websocket odalari bellekte tutuluyor.
-    command: >
-      sh -c "alembic -c alembic.ini upgrade head &&
-             uvicorn app.main:app --host 0.0.0.0 --port 8000
-             --proxy-headers --forwarded-allow-ips='*'"
+    # Tek satir olmali: cok satirli YAML yazimi satir sonlarini korur ve sh
+    # --proxy-headers'i ayri komut sanar; o zaman yonlendirmeler http:// olur ve
+    # iOS (ATS) bunlari engeller. --proxy-headers Caddy'nin X-Forwarded-Proto'sunu okur.
+    command: ["sh", "-c", "alembic -c alembic.ini upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips=*"]
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)\""]
       interval: 30s
