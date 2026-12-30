@@ -25,6 +25,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import models
+from app.core.moderation import block_pairs, is_blocked_pair
 from app.core.security import get_current_user, is_admin_user, user_from_token
 from app.database import AsyncSessionLocal, get_db
 
@@ -318,7 +319,12 @@ async def _on_queue(user: models.User):
     if hub.match_of(user.id):
         return await hub.send(user.id, {"type": "error", "message": "Zaten bir düellodasın."})
     hub.leave_queue(user.id)
-    other_id = next((uid for uid in hub.queue if uid != user.id and uid in hub.sockets), None)
+    candidates = [uid for uid in hub.queue if uid != user.id and uid in hub.sockets]
+    if candidates:  # birbirini engelleyenler eslesmez
+        async with AsyncSessionLocal() as db:
+            pairs = await block_pairs(db, candidates + [user.id])
+        candidates = [uid for uid in candidates if frozenset((uid, user.id)) not in pairs]
+    other_id = candidates[0] if candidates else None
     if other_id is None:
         hub.queue.append(user.id)
         hub.queue_users[user.id] = user
@@ -368,6 +374,9 @@ async def _on_join(user: models.User, code):
         return await hub.send(user.id, {"type": "error", "message": "Kendi düellona katılamazsın."})
     if hub.match_of(user.id):
         return await hub.send(user.id, {"type": "error", "message": "Zaten bir düellodasın."})
+    async with AsyncSessionLocal() as db:
+        if await is_blocked_pair(db, user.id, match.players[0].user_id):
+            return await hub.send(user.id, {"type": "error", "message": "Bu kullanıcıyla düello yapamazsın."})
     if match.quiz["room_id"] is not None:
         async with AsyncSessionLocal() as db:
             quiz = (await db.execute(select(models.Quiz).where(models.Quiz.id == match.quiz["id"]))).scalar_one_or_none()
@@ -543,6 +552,7 @@ async def duel_leaderboard(db: AsyncSession = Depends(get_db), current_user: mod
     rows = (await db.execute(
         select(models.User.id, models.User.username, models.User.avatar_url, func.count(models.DuelMatch.id))
         .join(models.DuelMatch, models.DuelMatch.winner_id == models.User.id)
+        .where(models.User.is_active != False)
         .group_by(models.User.id)
         .order_by(func.count(models.DuelMatch.id).desc())
         .limit(20)

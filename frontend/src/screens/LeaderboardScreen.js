@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import api from '../api/client'
 import Avatar from '../components/Avatar'
+import { openUserMenu } from '../utils/moderation'
 import { colors, radius, shadow, type, cardPalette } from '../theme'
 
 const MEDAL = { 1: colors.mustard, 2: '#A7A29A', 3: colors.coral }
@@ -12,13 +13,23 @@ export default function LeaderboardScreen({ navigation }) {
   const insets = useSafeAreaInsets()
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(true)
+  const [meId, setMeId] = useState(null)
+
+  const load = () => api.get('/api/users/leaderboard')
+    .then((res) => setUsers(res.data))
+    .catch((e) => console.log('Leaderboard err:', e))
+    .finally(() => setLoading(false))
 
   useEffect(() => {
-    api.get('/api/users/leaderboard')
-      .then((res) => setUsers(res.data))
-      .catch((e) => console.log('Leaderboard err:', e))
-      .finally(() => setLoading(false))
+    load()
+    api.get('/api/users/me').then((r) => setMeId(r.data.id)).catch(() => {})
   }, [])
+
+  // Baskasinin satirina dokununca: sikayet et / engelle
+  const userMenu = (u) => {
+    if (u.user_id === meId) return
+    openUserMenu({ id: u.user_id, username: u.username }, { onBlocked: load })
+  }
 
   const top3 = users.filter((u) => u.rank <= 3)
   const rest = users.filter((u) => u.rank > 3)
@@ -47,7 +58,8 @@ export default function LeaderboardScreen({ navigation }) {
           {podium.map((u) => {
             const first = u.rank === 1
             return (
-              <View key={u.user_id} style={[styles.podiumItem, first && styles.podiumFirst]}>
+              <TouchableOpacity key={u.user_id} style={[styles.podiumItem, first && styles.podiumFirst]}
+                onPress={() => userMenu(u)} disabled={u.user_id === meId} activeOpacity={0.7}>
                 {first && <Ionicons name="trophy" size={26} color={colors.mustard} style={{ marginBottom: 4 }} />}
                 <View>
                   <Avatar uri={u.avatar_url} name={u.username} size={first ? 84 : 66} borderColor={MEDAL[u.rank]} />
@@ -57,7 +69,7 @@ export default function LeaderboardScreen({ navigation }) {
                 </View>
                 <Text style={[styles.podiumName, first && { fontSize: 17 }]} numberOfLines={1}>{u.username}</Text>
                 <Text style={styles.podiumScore}>{u.score} puan</Text>
-              </View>
+              </TouchableOpacity>
             )
           })}
         </View>
@@ -74,14 +86,14 @@ export default function LeaderboardScreen({ navigation }) {
         keyExtractor={(u) => `${u.user_id}`}
         ListHeaderComponent={header}
         renderItem={({ item, index }) => (
-          <View style={styles.row}>
+          <TouchableOpacity style={styles.row} onPress={() => userMenu(item)} disabled={item.user_id === meId} activeOpacity={0.7}>
             <View style={styles.rankCircle}><Text style={styles.rankText}>{item.rank}</Text></View>
             <Avatar uri={item.avatar_url} name={item.username} size={44} borderColor={colors.surface} />
             <Text style={styles.rowName} numberOfLines={1}>{item.username}</Text>
             <View style={[styles.scoreBadge, { backgroundColor: cardPalette[index % cardPalette.length] }]}>
               <Text style={styles.scoreBadgeText}>{item.score}</Text>
             </View>
-          </View>
+          </TouchableOpacity>
         )}
         ItemSeparatorComponent={() => <View style={styles.sep} />}
         ListEmptyComponent={users.length === 0 ? <Text style={styles.empty}>Henüz sıralama verisi yok. İlk quizi çözen sen ol!</Text> : null}

@@ -1,3 +1,5 @@
+import { openUserMenu, reportContent, confirmBlock } from '../utils/moderation'
+import { Ionicons } from '@expo/vector-icons'
 import React, { useState, useEffect, useCallback } from 'react'
 import { View, Text, FlatList, StyleSheet, ActivityIndicator, RefreshControl, Alert, SafeAreaView, TouchableOpacity } from 'react-native'
 import services from '../api/services'
@@ -19,6 +21,7 @@ export default function RoomDetailScreen({ route, navigation }) {
   const [solvedIds, setSolvedIds] = useState(new Set())
   const [myStatus, setMyStatus] = useState('loading')
   const [openDuels, setOpenDuels] = useState([]) // odadaki bekleyen duello davetleri
+  const [me, setMe] = useState(null)
 
   const joinRoom = useCallback(async () => {
     if (!currentRoom?.id) return
@@ -73,6 +76,7 @@ export default function RoomDetailScreen({ route, navigation }) {
       }
 
       const myId = meRes.data.id
+      setMe(meRes.data)
       setAmHost(myId === r?.host_id)
 
       if (r && myId === r.host_id) {
@@ -123,6 +127,36 @@ export default function RoomDetailScreen({ route, navigation }) {
       loadRoomData()
     }
   }, [isFocused, loadRoomData])
+
+  // Engellenen kisi oda sahibiyse oda artik gorunmez: geri don; degilse listeleri yenile
+  const afterBlock = (userId) => () => {
+    if (userId === currentRoom?.host_id) navigation.goBack()
+    else loadRoomData()
+  }
+
+  // Sag ust "..." menusu: odayi ya da oda sahibini sikayet et / engelle (oda sahibine gosterilmez)
+  useEffect(() => {
+    if (!currentRoom?.id || amHost || myStatus === 'loading') {
+      navigation.setOptions({ headerRight: undefined })
+      return
+    }
+    const hostName = participants.find((p) => p.id === currentRoom.host_id)?.username || 'Oda sahibi'
+    const host = { id: currentRoom.host_id, username: hostName }
+    const openRoomMenu = () => Alert.alert(currentRoom.name, undefined, [
+      { text: 'Odayı Şikayet Et', onPress: () => reportContent('room', currentRoom.id, currentRoom.name) },
+      { text: 'Oda Sahibini Şikayet Et', onPress: () => reportContent('user', host.id, hostName) },
+      { text: 'Oda Sahibini Engelle', style: 'destructive', onPress: () => confirmBlock(host, () => navigation.goBack()) },
+      { text: 'Vazgeç', style: 'cancel' },
+    ])
+    navigation.setOptions({
+      headerRight: () => (
+        <TouchableOpacity onPress={openRoomMenu} style={styles.menuBtn} hitSlop={10}
+          accessibilityRole="button" accessibilityLabel="Oda seçenekleri" activeOpacity={0.7}>
+          <Ionicons name="ellipsis-horizontal" size={22} color="#1C1C1E" />
+        </TouchableOpacity>
+      ),
+    })
+  }, [currentRoom?.id, currentRoom?.host_id, currentRoom?.name, amHost, myStatus, participants])
 
   const startQuiz = () => {
     if (!quizzes || quizzes.length === 0) {
@@ -288,9 +322,17 @@ export default function RoomDetailScreen({ route, navigation }) {
                 <View>
                   {participants.map((p, i) => (
                     <View key={i} style={styles.partRow}>
-                      <Text style={styles.partText}>
-                        {p.username} {p.id === currentRoom.host_id ? '👑' : ''}
-                      </Text>
+                      <TouchableOpacity
+                        style={{ flex: 1 }}
+                        disabled={p.id === me?.id}
+                        onPress={() => openUserMenu(p, { onBlocked: afterBlock(p.id) })}
+                        accessibilityLabel={p.id === me?.id ? p.username : `${p.username}, şikayet et veya engelle`}
+                        activeOpacity={0.6}
+                      >
+                        <Text style={styles.partText}>
+                          {p.username} {p.id === currentRoom.host_id ? '👑' : ''}
+                        </Text>
+                      </TouchableOpacity>
                       {amHost && p.id !== currentRoom.host_id && (
                         <TouchableOpacity 
                           onPress={() => togglePermission(p.id, p.can_create_quiz)} 
@@ -322,13 +364,19 @@ export default function RoomDetailScreen({ route, navigation }) {
                   else if (l.rank === 3) { rankBg = '#b45309'; rankColor = '#1C1C1E'; }
 
                   return (
-                    <View key={i} style={styles.lbRow}>
+                    <TouchableOpacity
+                      key={i}
+                      style={styles.lbRow}
+                      disabled={l.user_id === me?.id}
+                      onPress={() => openUserMenu({ id: l.user_id, username: l.username }, { onBlocked: afterBlock(l.user_id) })}
+                      activeOpacity={0.6}
+                    >
                       <View style={[styles.rankBadge, { backgroundColor: rankBg }]}>
                         <Text style={[styles.rankText, { color: rankColor }]}>#{l.rank}</Text>
                       </View>
                       <Text style={styles.lbName}>{l.username}</Text>
                       <Text style={styles.lbScore}>{l.score}p</Text>
-                    </View>
+                    </TouchableOpacity>
                   )
                 })
               )}
@@ -404,6 +452,17 @@ export default function RoomDetailScreen({ route, navigation }) {
                 {item.description ? <Text style={styles.quizDesc}>{item.description}</Text> : null}
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                {!canCreate && (
+                  <TouchableOpacity
+                    onPress={() => reportContent('quiz', item.id, `"${item.title}"`)}
+                    style={styles.flagBtn}
+                    hitSlop={8}
+                    accessibilityLabel={`${item.title} quizini şikayet et`}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons name="flag-outline" size={16} color="#9A928A" />
+                  </TouchableOpacity>
+                )}
                 {canCreate && (
                   <TouchableOpacity 
                     onPress={() => deleteQuiz(item.id)}
@@ -512,6 +571,11 @@ const styles = StyleSheet.create({
   quizTitle: { fontWeight: '800', color: '#1C1C1E', fontSize: 16 },
   quizDesc: { color: '#57524A', marginTop: 4, fontSize: 13, fontWeight: '500' },
   quizBtn: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 12 },
+  flagBtn: { padding: 6, marginRight: 4 },
+  menuBtn: {
+    width: 46, height: 46, borderRadius: 23, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center',
+    shadowColor: '#1C1C1E', shadowOpacity: 0.08, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3,
+  },
   quizBtnSolve: { backgroundColor: '#1C1C1E' },
   quizBtnSolved: { backgroundColor: 'rgba(46, 139, 87, 0.12)' },
   quizBtnText: { color: '#FFFFFF', fontWeight: '800', fontSize: 11 },

@@ -104,3 +104,24 @@ class Result(Base):
     answers = Column(Text, nullable=True) # JSON encoded answers
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
+
+
+class Report(Base):
+    """Kullanici sikayeti (App Store 1.2: kullanici icerigi bildirilebilmeli). Admin panelinden incelenir."""
+    __tablename__ = "reports"
+    id = Column(Integer, primary_key=True, index=True)
+    reporter_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    target_type = Column(String(16), nullable=False)  # room | quiz | user
+    target_id = Column(Integer, nullable=False)
+    reason = Column(String(64), nullable=False)
+    details = Column(Text, nullable=True)
+    status = Column(String(16), default="open", index=True)  # open | resolved
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class UserBlock(Base):
+    """blocker, blocked'un odalarini, quizlerini ve siralama satirlarini gormez; ikisi duelloda eslesmez."""
+    __tablename__ = "user_blocks"
+    blocker_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    blocked_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())

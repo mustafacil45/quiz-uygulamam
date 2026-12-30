@@ -1,0 +1,54 @@
+# App Store 1.2: oda sikayet etme, oda sahibini engelleme ve engeli Ayarlar'dan kaldirma
+appId: host.exp.Exponent
+---
+- tapOn: "Odalar"
+- tapOn: ".*Bilgi Arenasi.*"
+- extendedWaitUntil:
+    visible: ".*Arena Kodu.*"
+    timeout: 10000
+- tapOn: "Oda seçenekleri"
+- takeScreenshot: out/11_oda_menu
+- tapOn: "Odayı Şikayet Et"
+- tapOn: "Uygunsuz veya müstehcen içerik"
+- extendedWaitUntil:
+    visible: "Teşekkürler"
+    timeout: 10000
+- tapOn: "OK"
+# Oda sahibini engelle: oda listeden kaybolur
+- tapOn: "Oda seçenekleri"
+- tapOn: "Oda Sahibini Engelle"
+- extendedWaitUntil:
+    visible: ".*engellensin mi.*"
+    timeout: 5000
+- tapOn: "Engelle"
+- extendedWaitUntil:
+    visible: "Engellendi"
+    timeout: 10000
+- tapOn: "OK"
+- assertVisible:
+    text: "Odalar"
+    selected: true
+- scroll
+- assertNotVisible: ".*Bilgi Arenasi.*"
+# Ayarlar > Engellenen Kullanicilar > engeli kaldir
+- tapOn: "Profil"
+- scrollUntilVisible:
+    element: ".*Uygulama Ayarları.*"
+- tapOn: ".*Uygulama Ayarları.*"
+- assertVisible: ".*Gizlilik Politikası.*"
+- assertVisible: ".*Kullanım Koşulları.*"
+- takeScreenshot: out/11_ayarlar
+- tapOn: ".*Engellenen Kullanıcılar.*"
+- extendedWaitUntil:
+    visible: ".*EvSahibi.*"
+    timeout: 10000
+- takeScreenshot: out/11_engellenenler
+- tapOn: "EvSahibi engelini kaldır"
+- extendedWaitUntil:
+    visible: ".*Engellediğin kimse yok.*"
+    timeout: 10000
+- tapOn: "Geri"
+- tapOn: "Geri"
+- assertVisible:
+    text: "Profil"
+    selected: true

@@ -1,7 +1,9 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, BookOpen, Users, LogOut, Trophy } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { LayoutDashboard, BookOpen, Users, LogOut, Trophy, Flag } from 'lucide-react';
+import api from '@/services/api';
 import { logout } from '@/services/authService';
 import clsx from 'clsx';
 
@@ -10,10 +12,20 @@ const menuItems = [
   { name: 'Quiz Yönetimi', href: '/dashboard/quizzes', icon: BookOpen },
   { name: 'Oda Yönetimi', href: '/dashboard/rooms', icon: Users },
   { name: 'Liderlik Tablosu', href: '/dashboard/leaderboard', icon: Trophy },
+  { name: 'Şikayetler', href: '/dashboard/reports', icon: Flag },
 ];
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const [openReports, setOpenReports] = useState(0);
+
+  // Acik sikayet sayisi (rozet); dakikada bir yenilenir
+  useEffect(() => {
+    const load = () => api.get('/moderation/admin/reports/count').then((r) => setOpenReports(r.data.open)).catch(() => {});
+    load();
+    const t = setInterval(load, 60000);
+    return () => clearInterval(t);
+  }, [pathname]);
 
   return (
     <div className="w-64 bg-slate-800 border-r border-slate-700 flex flex-col h-screen sticky top-0">
@@ -38,6 +50,9 @@ export default function Sidebar() {
             >
               <Icon size={20} className={clsx('transition-transform group-hover:scale-110', isActive && 'scale-110')} />
               <span className="font-medium">{item.name}</span>
+              {item.href === '/dashboard/reports' && openReports > 0 && (
+                <span className="ml-auto bg-red-500 text-white text-xs font-bold rounded-full px-2 py-0.5">{openReports}</span>
+              )}
             </Link>
           );
         })}

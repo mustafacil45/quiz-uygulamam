@@ -1,8 +1,8 @@
 # Duello testleri icin sahte rakip: yerel test API'sine baglanir, tek bir duello oynar.
 #   invite modu: verilen quizle davet acar, kodu dosyaya yazar, katilani bekler
 #   queue modu:  "Rakip bul" kuyruguna girer
-# Her soruya 2 sn sonra hep ilk sikki secer (Bilim Mini'de ilk sik dogru cevap).
-# Kullanim: venv/bin/python duel_bot.py http://127.0.0.1:8765 KULLANICI invite "Bilim Mini" kod.txt
+# Her soruya 2 sn sonra hep ilk sikki secer (test quizlerinde ilk sik dogru cevap).
+# Kullanim: venv/bin/python duel_bot.py http://127.0.0.1:8765 KULLANICI invite "Düello Testi" kod.txt
 #           venv/bin/python duel_bot.py http://127.0.0.1:8765 KULLANICI queue
 import asyncio, json, sys, urllib.parse, urllib.request
 import websockets
@@ -26,7 +26,7 @@ async def main():
     async with websockets.connect(base.replace("http", "ws") + "/api/duel/ws?token=" + tok) as ws:
         if mode == "invite":
             title, codefile = sys.argv[4], sys.argv[5]
-            quiz = next(q for q in req("/api/quiz/?scope=global", tok=tok) if q["title"] == title)
+            quiz = next(q for q in req("/api/quiz/", tok=tok) if q["title"] == title)
             await ws.send(json.dumps({"type": "invite", "quiz_id": quiz["id"]}))
         else:
             await ws.send(json.dumps({"type": "queue"}))

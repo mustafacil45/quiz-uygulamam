@@ -29,7 +29,9 @@ export default function AppHeader({ navigation, options, back }) {
         ) : null}
       </View>
       <Text style={styles.title} numberOfLines={1} accessibilityRole="header">{title}</Text>
-      <View style={styles.side} />
+      <View style={[styles.side, { alignItems: 'flex-end' }]}>
+        {typeof options.headerRight === 'function' ? options.headerRight() : null}
+      </View>
     </View>
   )
 }

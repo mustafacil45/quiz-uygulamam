@@ -22,6 +22,7 @@ ADMIN_USERNAME = os.getenv("ADMIN_USERNAME")
 # Use pbkdf2_sha256 to avoid bcrypt's 72-byte password length limitation
 pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/token")
+_optional_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/token", auto_error=False)
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
@@ -112,3 +113,8 @@ async def get_current_admin(token: str = Depends(oauth2_scheme), db: AsyncSessio
     if user is None or user.is_active is False or not is_admin_user(user):
         raise credentials_exception
     return user
+
+
+async def get_optional_user(token: Optional[str] = Depends(_optional_scheme), db: AsyncSession = Depends(get_db)) -> Optional[models.User]:
+    """Giris zorunlu olmayan uclar icin: token gecerliyse kullanici, degilse None (engelleme filtresi icin)."""
+    return await user_from_token(token, db) if token else None

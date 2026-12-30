@@ -5,6 +5,7 @@ from sqlalchemy import select
 from app import schemas, models
 from app.database import get_db
 from app.core import security
+from app.core.moderation import ensure_clean
 from datetime import datetime
 import logging
 
@@ -26,6 +27,7 @@ async def register(user: schemas.UserCreate, db: AsyncSession = Depends(get_db))
         raise HTTPException(status_code=422, detail="Şifre en az 6 karakter olmalı.")
     if len(user.username.strip()) < 3:
         raise HTTPException(status_code=422, detail="Kullanıcı adı en az 3 karakter olmalı.")
+    ensure_clean(user.username)
     hashed = security.get_password_hash(user.password)
     new = models.User(username=user.username, email=user.email, hashed_password=hashed)
     db.add(new)

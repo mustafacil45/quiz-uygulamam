@@ -72,6 +72,10 @@ joined = req("/api/rooms/", {"name": "Bilgi Arenasi"}, host)
 req("/api/rooms/", {"name": "Bekleyen Arena"}, host)
 req("/api/rooms/%d/join" % joined["id"], {}, tok)
 req("/api/rooms/%d/requests" % joined["id"], {"user_id": tester_id, "action": "approve"}, host)
+# 09_duello_kod'un quizi: duelloda sorular karisik gelir; iki soruda da sik adlari ayni oldugu icin
+# akis sirayi bilmeden "Doğru şık" / "Yanlış şık" secebilir. Bot hep ilk sikki (dogruyu) secer.
+DUELLO = [(f"Düello test sorusu {n}", "Doğru şık", ["Yanlış şık", "Diğer şık", "Başka şık"]) for n in (1, 2)]
+req("/api/quiz/", {"title": "Düello Testi", "room_id": joined["id"], "questions": questions(DUELLO, False)}, host)
 # Duello testlerinin ikinci botu (rastgele eslesme)
 req("/api/auth/register", {"username": "Rakip", "email": "rakip@ornek.com", "password": "Test1234"})
 print("seed tamam")

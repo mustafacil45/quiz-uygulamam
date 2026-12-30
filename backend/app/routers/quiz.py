@@ -4,12 +4,21 @@ from app.database import get_db
 from app import schemas, models
 from sqlalchemy import insert, select, delete, func
 import json
-from app.core.security import get_current_user, is_admin_user
+from app.core.security import get_current_user, get_optional_user, is_admin_user
+from app.core.moderation import ensure_clean, blocked_ids
 from typing import Dict, Any
 
 router = APIRouter()
 
 
+
+
+def _ensure_clean_quiz(payload: schemas.QuizCreate):
+    texts = [payload.title, payload.description or ""]
+    for q in payload.questions or []:
+        texts.append(q.text)
+        texts.extend(q.choices or [])
+    ensure_clean(*texts)
 
 
 @router.post("/", response_model=schemas.QuizOut)
@@ -29,6 +38,7 @@ async def create_quiz(payload: schemas.QuizCreate, db: AsyncSession = Depends(ge
         print('WARNING: create_quiz: missing questions')
         raise HTTPException(status_code=422, detail='questions are required')
 
+    _ensure_clean_quiz(payload)
     # Genel (odasiz) quizleri ve one cikarmayi yalnizca admin yapabilir;
     # digerleri sadece yetkili olduklari odalara quiz ekleyebilir
     await _check_quiz_target(payload.room_id, current_user, db)
@@ -107,9 +117,13 @@ async def list_quizzes(
     featured: bool = False, 
     scope: str = None, # 'global' or None
     room_id: int = None,
-    db: AsyncSession = Depends(get_db)
+    db: AsyncSession = Depends(get_db),
+    viewer=Depends(get_optional_user),
 ):
     query = select(models.Quiz)
+    hidden = await blocked_ids(db, viewer.id if viewer else None)
+    if hidden:  # engellenen kisilerin quizleri (admin quizleri genel oldugu icin yalnizca oda quizleri)
+        query = query.where((models.Quiz.room_id == None) | (models.Quiz.author_id.notin_(hidden)) | (models.Quiz.author_id == None))
     
     if featured:
         query = query.where(models.Quiz.is_featured == True)
@@ -382,6 +396,7 @@ async def update_quiz(quiz_id: int, payload: schemas.QuizCreate, db: AsyncSessio
     # degistirip sonuclarini silebiliyordu
     if not await _can_manage_quiz(quiz, current_user, db):
         raise HTTPException(status_code=403, detail="You do not have permission to edit this quiz")
+    _ensure_clean_quiz(payload)
     # Quiz baska bir yere (genel alana veya baska odaya) tasinamaz, yetki yoksa
     if payload.room_id != quiz.room_id:
         await _check_quiz_target(payload.room_id, current_user, db)

@@ -4,7 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons'
 import Constants from 'expo-constants'
 import * as Haptics from 'expo-haptics'
-import api, { API_BASE } from '../api/client'
+import api from '../api/client'
+import { openLegal } from '../utils/moderation'
 import { loadSettings, saveSettings, DEFAULT_SETTINGS, clearSession } from '../utils/settings'
 
 export default function SettingsScreen({ navigation }) {
@@ -46,7 +47,6 @@ export default function SettingsScreen({ navigation }) {
   }
 
   const version = Constants.expoConfig?.version || '1.0.0'
-  const server = API_BASE.replace(/^https?:\/\//, '')
 
   return (
     <SafeAreaView style={styles.safe} edges={['bottom']}>
@@ -71,6 +71,17 @@ export default function SettingsScreen({ navigation }) {
           </View>
         </View>
 
+        <Text style={styles.sectionTitle}>GÜVENLİK VE GİZLİLİK</Text>
+        <View style={styles.group}>
+          <LinkRow icon="hand-left-outline" title="Engellenen Kullanıcılar" onPress={() => navigation.navigate('BlockedUsers')} />
+          <View style={styles.divider} />
+          <LinkRow icon="shield-checkmark-outline" title="Gizlilik Politikası" onPress={() => openLegal('privacy')} external />
+          <View style={styles.divider} />
+          <LinkRow icon="document-text-outline" title="Kullanım Koşulları" onPress={() => openLegal('terms')} external />
+          <View style={styles.divider} />
+          <LinkRow icon="help-buoy-outline" title="Destek ve İletişim" onPress={() => openLegal('support')} external />
+        </View>
+
         <Text style={styles.sectionTitle}>HAKKINDA</Text>
         <View style={styles.group}>
           <View style={styles.row}>
@@ -82,16 +93,6 @@ export default function SettingsScreen({ navigation }) {
             </View>
             <Text style={styles.rowValue}>{version}</Text>
           </View>
-          <View style={styles.divider} />
-          <View style={styles.row}>
-            <View style={[styles.iconWrap, { backgroundColor: 'rgba(61, 90, 128, 0.15)' }]}>
-              <Ionicons name="cloud-outline" size={20} color="#3D5A80" />
-            </View>
-            <View style={styles.rowText}>
-              <Text style={styles.rowTitle}>Sunucu</Text>
-            </View>
-            <Text style={styles.rowValue} numberOfLines={1}>{server}</Text>
-          </View>
         </View>
 
         <Text style={styles.sectionTitle}>TEHLİKELİ BÖLGE</Text>
@@ -102,6 +103,20 @@ export default function SettingsScreen({ navigation }) {
         <Text style={styles.dangerHint}>Hesabın kapatılır, bilgilerin silinir; skorların anonim olarak kalır.</Text>
       </ScrollView>
     </SafeAreaView>
+  )
+}
+
+function LinkRow({ icon, title, onPress, external }) {
+  return (
+    <TouchableOpacity style={styles.row} onPress={onPress} activeOpacity={0.7} accessibilityRole={external ? 'link' : 'button'}>
+      <View style={[styles.iconWrap, { backgroundColor: 'rgba(46, 139, 87, 0.13)' }]}>
+        <Ionicons name={icon} size={20} color="#2E8B57" />
+      </View>
+      <View style={styles.rowText}>
+        <Text style={styles.rowTitle}>{title}</Text>
+      </View>
+      <Ionicons name={external ? 'open-outline' : 'chevron-forward'} size={18} color="#9A928A" />
+    </TouchableOpacity>
   )
 }
 

@@ -1,10 +1,12 @@
+from sqlalchemy import true
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app import models, schemas
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
-from app.core.security import get_current_user
+from app.core.security import get_current_user, get_optional_user
+from app.core.moderation import ensure_clean, blocked_ids
 
 router = APIRouter()
 
@@ -20,6 +22,7 @@ async def create_room(payload: schemas.RoomCreate, db: AsyncSession = Depends(ge
     if not payload.name or payload.name.strip() == '':
         print('WARNING: create_room: missing name in payload')
         raise HTTPException(status_code=422, detail='name is required')
+    ensure_clean(payload.name)
     # generate unique code
     import random
     import string
@@ -97,7 +100,8 @@ async def join_room(room_id: int, db: AsyncSession = Depends(get_db), current_us
 
 
 @router.get("/", response_model=list[schemas.RoomOut])
-async def list_rooms(q: str = None, db: AsyncSession = Depends(get_db)):
+async def list_rooms(q: str = None, db: AsyncSession = Depends(get_db), viewer=Depends(get_optional_user)):
+    hidden = await blocked_ids(db, viewer.id if viewer else None)
     try:
         stmt = select(models.Room).options(selectinload(models.Room.quizzes).selectinload(models.Quiz.questions)).options(selectinload(models.Room.members))
         
@@ -111,8 +115,12 @@ async def list_rooms(q: str = None, db: AsyncSession = Depends(get_db)):
         import json as _json
         out = []
         for r in rooms:
+            if r.host_id in hidden:  # engellenen kisinin odasi
+                continue
             quizzes = []
             for q in getattr(r, 'quizzes', []) or []:
+                if q.author_id in hidden:
+                    continue
                 # Safety check for choices
                 choices_data = []
                 if q.questions:
@@ -229,7 +237,8 @@ async def remove_room_participant(
 
 
 @router.get("/{room_id}/participants")
-async def get_room_participants(room_id: int, db: AsyncSession = Depends(get_db)):
+async def get_room_participants(room_id: int, db: AsyncSession = Depends(get_db), viewer=Depends(get_optional_user)):
+    hidden = await blocked_ids(db, viewer.id if viewer else None)
     # Retrieve participants from DB (UserRoom table)
     # This shows everyone who has joined, not just currently online users.
     # FILTER BY STATUS = 'approved'
@@ -241,7 +250,8 @@ async def get_room_participants(room_id: int, db: AsyncSession = Depends(get_db)
     rows = res.all()
     # Need to adjust frontend to expect this or keep it backward compatible?
     # Let's add permission info field
-    return [{"id": u.id, "username": u.username, "can_create_quiz": can_create} for u, can_create in rows]
+    return [{"id": u.id, "username": u.username, "can_create_quiz": can_create} for u, can_create in rows
+            if u.id not in hidden and u.is_active is not False]
 
 
 # --- Request Management ---
@@ -323,13 +333,16 @@ async def update_permissions(room_id: int, payload: PermissionUpdate, db: AsyncS
 from sqlalchemy import func, desc
 
 @router.get("/{room_id}/leaderboard")
-async def get_room_leaderboard(room_id: int, db: AsyncSession = Depends(get_db)):
+async def get_room_leaderboard(room_id: int, db: AsyncSession = Depends(get_db), viewer=Depends(get_optional_user)):
+    hidden = await blocked_ids(db, viewer.id if viewer else None)
     # Sum scores for quizzes belonging to this room
     stmt = (
         select(models.User.id, models.User.username, func.sum(models.Result.score).label("total_score"))
         .join(models.Result, models.User.id == models.Result.user_id)
         .join(models.Quiz, models.Result.quiz_id == models.Quiz.id)
         .where(models.Quiz.room_id == room_id)
+        .where(models.User.is_active != False)
+        .where(models.User.id.notin_(hidden) if hidden else true())
         .group_by(models.User.id, models.User.username)
         .order_by(desc("total_score"))
     )

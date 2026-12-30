@@ -16,6 +16,7 @@ import CertificateScreen from '../screens/CertificateScreen'
 import EditProfileScreen from '../screens/EditProfileScreen'
 import ChangePasswordScreen from '../screens/ChangePasswordScreen'
 import SettingsScreen from '../screens/SettingsScreen'
+import BlockedUsersScreen from '../screens/BlockedUsersScreen'
 import AppHeader from '../components/AppHeader'
 
 const Stack = createNativeStackNavigator()
@@ -60,6 +61,7 @@ export default function RootStack() {
       <Stack.Screen name="EditProfile" component={EditProfileScreen} options={{ title: 'Profili Düzenle' }} />
       <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} options={{ title: 'Şifre Değiştir' }} />
       <Stack.Screen name="Settings" component={SettingsScreen} options={{ title: 'Uygulama Ayarları' }} />
+      <Stack.Screen name="BlockedUsers" component={BlockedUsersScreen} options={{ title: 'Engellenen Kullanıcılar' }} />
     </Stack.Navigator>
   )
 }

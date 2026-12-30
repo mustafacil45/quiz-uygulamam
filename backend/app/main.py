@@ -48,6 +48,18 @@ app.include_router(users.router, prefix="/api/users", tags=["users"])
 from app.routers import upload
 app.include_router(upload.router, prefix="/api/upload", tags=["upload"])
 
+from app.routers import moderation
+app.include_router(moderation.router, prefix="/api/moderation", tags=["moderation"])
+
+# Gizlilik politikasi, kullanim kosullari ve destek sayfasi (App Store bu adresleri ister)
+from fastapi.responses import HTMLResponse
+_LEGAL_DIR = os.path.join(BASE_DIR, "legal")
+for _path, _file in (("/gizlilik", "gizlilik.html"), ("/kosullar", "kosullar.html"), ("/destek", "destek.html")):
+    def _page(_file=_file):
+        with open(os.path.join(_LEGAL_DIR, _file), encoding="utf-8") as f:
+            return HTMLResponse(f.read())
+    app.add_api_route(_path, _page, methods=["GET"], include_in_schema=False)
+
 # Mount static for uploads
 # Yüklenen görseller ayrı mount: UPLOAD_DIR kalıcı bir diske taşınsa da
 # "/static/uploads/..." adresleri çalışmaya devam eder (sıra önemli).

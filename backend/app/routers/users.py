@@ -1,3 +1,4 @@
+from sqlalchemy import true
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func, desc
@@ -5,7 +6,8 @@ from sqlalchemy.orm import selectinload
 from app.database import get_db
 from app import models, schemas
 from app.core import security
-from app.core.security import get_current_user
+from app.core.security import get_current_user, get_optional_user
+from app.core.moderation import ensure_clean, blocked_ids
 import json
 import secrets
 
@@ -27,6 +29,7 @@ async def update_users_me(payload: schemas.UserUpdate, db: AsyncSession = Depend
         new_username = payload.username.strip()
         if not (USERNAME_MIN <= len(new_username) <= USERNAME_MAX):
             raise HTTPException(status_code=422, detail=f"Kullanıcı adı {USERNAME_MIN}-{USERNAME_MAX} karakter olmalı")
+        ensure_clean(new_username)
         if new_username != current_user.username:
             res = await db.execute(select(models.User).where((models.User.username == new_username) & (models.User.id != current_user.id)))
             if res.scalar_one_or_none():
@@ -87,13 +90,16 @@ async def delete_users_me(db: AsyncSession = Depends(get_db), current_user: mode
     return None
 
 @router.get("/leaderboard")
-async def get_leaderboard(db: AsyncSession = Depends(get_db)):
+async def get_leaderboard(db: AsyncSession = Depends(get_db), viewer=Depends(get_optional_user)):
+    hidden = await blocked_ids(db, viewer.id if viewer else None)
     # Calculate total scores for each user based ONLY on global quizzes (room_id IS NULL)
     stmt = (
         select(models.User.id, models.User.username, models.User.avatar_url, func.sum(models.Result.score).label("total_score"))
         .join(models.Result, models.User.id == models.Result.user_id)
         .join(models.Quiz, models.Result.quiz_id == models.Quiz.id)
         .where(models.Quiz.room_id == None) # Global quizzes only
+        .where(models.User.is_active != False)  # kapatilan/silinen hesaplar siralamada gorunmez
+        .where(models.User.id.notin_(hidden) if hidden else true())
         .group_by(models.User.id, models.User.username, models.User.avatar_url)
         .order_by(desc("total_score"))
         .limit(50)

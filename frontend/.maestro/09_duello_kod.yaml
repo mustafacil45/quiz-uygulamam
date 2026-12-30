@@ -1,5 +1,5 @@
-# Canli duello, kodla katilma: run.sh'in actigi bot (EvSahibi) "Bilim Mini" ile davet acip bekler.
-# Ilk soruya dogru (H2O), ikinciye yanlis (Mars) cevap verilir; bot ikisini de bilir -> Kaybettin
+# Canli duello, kodla katilma: run.sh'in actigi bot (EvSahibi) oda quizi "Düello Testi" ile davet acip bekler.
+# Ilk soruya dogru, ikinciye yanlis cevap verilir; bot ikisini de bilir -> Kaybettin
 appId: host.exp.Exponent
 ---
 - tapOn: "Ana Sayfa"
@@ -21,7 +21,7 @@ appId: host.exp.Exponent
     visible: ".*Soru 1/2.*"
     timeout: 15000
 - takeScreenshot: out/09_duello_soru
-- tapOn: ".*H2O.*"
+- tapOn: ".*Doğru şık.*"
 - extendedWaitUntil:
     visible: ".*Doğru! \\+.*"
     timeout: 15000
@@ -29,7 +29,7 @@ appId: host.exp.Exponent
 - extendedWaitUntil:
     visible: ".*Soru 2/2.*"
     timeout: 15000
-- tapOn: ".*Mars.*"
+- tapOn: ".*Yanlış şık.*"
 - extendedWaitUntil:
     visible: ".*Yanlış.*"
     timeout: 15000

@@ -8,6 +8,7 @@ import { openDuelSocket } from '../api/duelSocket'
 import { loadSettings } from '../utils/settings'
 import Avatar from '../components/Avatar'
 import QuestionImage from '../components/QuestionImage'
+import { reportContent, confirmBlock } from '../utils/moderation'
 import { colors, radius, shadow, categoryOf } from '../theme'
 
 // Canli duello ekrani. Akis: baglan -> (rakip ara | davet kodu bekle | koda katil) -> karsilasma
@@ -321,6 +322,17 @@ export default function DuelGameScreen({ route, navigation }) {
           <TouchableOpacity style={styles.primaryBtn} onPress={close} activeOpacity={0.85}>
             <Text style={styles.primaryBtnText}>Tamam</Text>
           </TouchableOpacity>
+          {info?.opponent?.id ? (
+            <View style={styles.modRow}>
+              <TouchableOpacity onPress={() => reportContent('user', info.opponent.id, info.opponent.username)} hitSlop={8}>
+                <Text style={styles.modLink}>Rakibi şikayet et</Text>
+              </TouchableOpacity>
+              <Text style={styles.modDot}>·</Text>
+              <TouchableOpacity onPress={() => confirmBlock(info.opponent)} hitSlop={8}>
+                <Text style={styles.modLink}>Engelle</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
         </ScrollView>
       </View>
     )
@@ -549,4 +561,7 @@ const styles = StyleSheet.create({
   resultScore: { fontSize: 34, fontWeight: '900', color: colors.ink, fontVariant: ['tabular-nums'] },
   resultMeta: { fontSize: 13, fontWeight: '700', color: colors.muted },
   note: { fontSize: 12, fontWeight: '600', color: colors.muted, textAlign: 'center' },
+  modRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', marginTop: 18, gap: 10 },
+  modLink: { color: colors.muted, fontSize: 13, fontWeight: '700', textDecorationLine: 'underline' },
+  modDot: { color: colors.muted },
 })
