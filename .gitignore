@@ -19,3 +19,4 @@ backend/static/uploads/
 backend/dev.db
 backend/app.db
 
+store/
